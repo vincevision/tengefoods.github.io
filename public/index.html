@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
+  <title>Tenge Foods | Order Online</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <style>
+    :root{
+      --yellow:#f4c318;
+      --yellow-2:#ffd84e;
+      --purple:#5b2c83;
+      --purple-2:#3f1d5b;
+      --red:#b51618;
+      --bg:#f7f6fb;
+      --card:#ffffff;
+      --text:#151515;
+      --muted:#6b6b6b;
+      --line:#ececf3;
+      --success:#198754;
+      --danger:#dc3545;
+
+      --shadow: 0 16px 40px rgba(0,0,0,.10);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    button,input,textarea,select{font:inherit}
+
+    /* Splash */
+    .splash{
+      position:fixed; inset:0;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:14px;
+      z-index:9999;
+      background:linear-gradient(135deg, var(--purple-2), var(--purple));
+      animation: splashOut 0.9s ease 1.6s forwards;
+    }
+    .splash img{
+      width:132px; height:132px; object-fit:contain;
+      background:#fff; border-radius:50%;
+      padding:12px;
+      box-shadow:0 10px 25px rgba(0,0,0,.25);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .splash h1{color:#fff; font-size:1.8rem}
+    .splash p{color:#fff3c4}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+    @keyframes splashOut{to{opacity:0; visibility:hidden; pointer-events:none}}
+
+    /* App Bar */
+    .appbar{
+      position:sticky;
+      top:0;
+      z-index:1000;
+      background:rgba(63,29,91,.92);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:#fff;
+    }
+    .appbar-inner{
+      width:min(1100px, 94%);
+      margin:auto;
+      padding:12px 0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 180px;
+    }
+    .brand img{
+      width:42px;height:42px;border-radius:50%;
+      background:#fff; padding:4px; object-fit:contain;
+    }
+    .brand .name{
+      line-height:1.1;
+      display:flex;
+      flex-direction:column;
+    }
+    .brand .name strong{color:var(--yellow); font-size:1.05rem}
+    .brand .name span{font-size:.85rem; opacity:.92}
+    .app-actions{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.08);
+      color:#fff;
+    }
+    .pill.cart{
+      background:var(--yellow);
+      color:var(--purple-2);
+      border:none;
+    }
+    #accountNavArea{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    #accountNavArea a{
+      font-weight:800;
+      opacity:.95;
+    }
+    #accountNavArea a:hover{color:var(--yellow)}
+
+    /* Tracking strip (top) */
+    .tracking-strip{
+      width:min(1100px, 94%);
+      margin:12px auto 0;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.06);
+      padding:12px 14px;
+      display:none;
+    }
+    .tracking-strip.show{display:block}
+    .tracking-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .tracking-top h3{color:var(--purple-2); font-size:1rem}
+    .tracking-top p{color:var(--muted); font-size:.92rem}
+    .track-btn{
+      background:var(--purple);
+      color:#fff;
+      border:none;
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:900;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+
+    .progress{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:8px;
+      align-items:start;
+    }
+    .pstep{
+      text-align:center;
+      position:relative;
+    }
+    .pstep::after{
+      content:"";
+      position:absolute;
+      top:10px;
+      right:-52%;
+      width:100%;
+      height:4px;
+      background:#e7e7ef;
+      border-radius:999px;
+    }
+    .pstep:last-child::after{display:none}
+    .dot{
+      width:22px;height:22px;border-radius:50%;
+      margin:0 auto 6px;
+      background:#e7e7ef;
+    }
+    .label{
+      font-size:.75rem;
+      color:var(--muted);
+    }
+    .pstep.done .dot{background:var(--success)}
+    .pstep.done::after{background:var(--success)}
+    .pstep.done .label{color:var(--success); font-weight:900}
+    .pstep.current .dot{
+      background:var(--yellow);
+      animation: blink 1s infinite;
+      box-shadow:0 0 0 6px rgba(244,195,24,.18);
+    }
+    .pstep.current .label{color:var(--purple-2); font-weight:900}
+    @keyframes blink{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+    @media (max-width: 920px){
+      .pstep::after{display:none}
+      .progress{grid-template-columns:repeat(4,1fr)}
+    }
+    @media (max-width: 560px){
+      .progress{grid-template-columns:1fr}
+    }
+
+    /* Category tabs (swipe left/right) */
+    .tabs-wrap{
+      width:min(1100px, 94%);
+      margin:12px auto 0;
+    }
+    .tabs{
+      display:flex;
+      gap:10px;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:8px 2px 10px;
+      scroll-snap-type:x mandatory;
+    }
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{
+      scroll-snap-align:start;
+      border:1px solid #e8e8f1;
+      background:#fff;
+      color:var(--purple-2);
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:900;
+      white-space:nowrap;
+      cursor:pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,.05);
+      transition:.2s ease;
+    }
+    .tab.active{
+      background:var(--purple);
+      border-color:transparent;
+      color:#fff;
+    }
+    .tab i{margin-right:8px;}
+
+    /* Search bar */
+    .search-wrap{
+      width:min(1100px, 94%);
+      margin:12px auto 0;
+    }
+    .search-container{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:12px 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.05);
+    }
+    .search-container i{
+      color:var(--muted);
+      font-size:1.05rem;
+    }
+    .search-container input{
+      flex:1;
+      border:none;
+      background:none;
+      font-size:.95rem;
+      color:var(--text);
+    }
+    .search-container input:focus{
+      outline:none;
+    }
+    .search-container input::placeholder{
+      color:var(--muted);
+    }
+    .search-clear{
+      display:none;
+      background:none;
+      border:none;
+      color:var(--muted);
+      cursor:pointer;
+      font-size:1rem;
+      padding:4px;
+    }
+    .search-clear.show{
+      display:block;
+    }
+
+    .card-meta{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:.85rem;
+      color:var(--muted);
+    }
+    .card-meta i{
+      color:var(--yellow);
+      width:18px;
+      text-align:center;
+    }
+
+    /* Sections (vertical scroll) */
+    main{
+      width:min(1100px, 94%);
+      margin: 10px auto 120px; /* space for cart bar */
+    }
+
+    .section{
+      margin-top:16px;
+    }
+
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+      margin:10px 2px 8px;
+    }
+
+    .section-head h2{
+      color:var(--purple-2);
+      font-size:1.1rem;
+    }
+    .section-head .small{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    /* Horizontal swipe rail */
+    .rail{
+      display:flex;
+      gap:12px;
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:6px 2px 14px;
+      scroll-snap-type:x mandatory;
+    }
+    .rail::-webkit-scrollbar{display:none}
+
+    .card{
+      scroll-snap-align:start;
+      min-width:220px;
+      max-width:220px;
+      background:#fff;
+      border:2px solid var(--red);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow: 0 12px 26px rgba(181,22,24,0.18);
+      position:relative;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+
+    .card:hover{
+      transform:translateY(-3px);
+      box-shadow: 0 18px 36px rgba(181,22,24,0.24);
+    }
+
+    .card-img{
+      width:100%;
+      height:140px;
+      background:#ff0000;
+      object-fit:cover;
+    }
+
+    .card-body{
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+
+    .card-title{
+      font-weight:1000;
+      color:var(--purple-2);
+      font-size:1rem;
+      line-height:1.2;
+      min-height: 40px;
+    }
+
+    .card-price{
+      font-weight:1000;
+      color:var(--purple);
+      font-size:.95rem;
+    }
+
+    .card-desc{
+      color:var(--muted);
+      font-size:.86rem;
+      line-height:1.25;
+      min-height: 38px;
+    }
+
+    .plus,
+    .qty-controls{
+      position:absolute;
+      right:10px;
+      bottom:10px;
+      z-index:3;
+    }
+
+    .plus{
+      width:44px;height:44px;
+      border-radius:50%;
+      border:none;
+      cursor:pointer;
+      background:var(--yellow);
+      color:var(--purple-2);
+      font-size:1.35rem;
+      font-weight:1000;
+      box-shadow:0 10px 22px rgba(0,0,0,.18);
+    }
+
+    .qty-controls{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#fff;
+      border-radius:999px;
+      padding:6px 8px;
+      box-shadow:0 10px 22px rgba(0,0,0,.12);
+      border:1px solid #eee;
+    }
+    .qbtn{
+      width:32px;height:32px;border-radius:50%;
+      border:none; cursor:pointer;
+      background:var(--purple);
+      color:#fff;
+      font-weight:1000;
+    }
+    .qval{
+      font-weight:1000;
+      color:var(--purple-2);
+      min-width:18px;
+      text-align:center;
+    }
+
+    .qbadge{
+      position:absolute;
+      left:10px;
+      bottom:10px;
+      z-index:2;
+      background:rgba(15,15,20,.82);
+      color:#fff;
+      font-weight:1000;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:.85rem;
+      display:none;
+    }
+    .qbadge.show{display:inline-block}
+
+    /* Bottom cart bar */
+    .cartbar{
+      position:fixed;
+      left:0; right:0;
+      bottom:14px;
+      display:none;
+      z-index:1200;
+    }
+    .cartbar.show{display:block}
+    .cartbar-inner{
+      width:min(700px, 92%);
+      margin:auto;
+      background:#0f0f14;
+      color:#fff;
+      border-radius:999px;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+    .cartbar-inner strong{font-size:1rem}
+    .cartbar-inner span{opacity:.92}
+    .cartbar-btn{
+      border:none;
+      cursor:pointer;
+      background:var(--yellow);
+      color:var(--purple-2);
+      font-weight:1000;
+      padding:10px 14px;
+      border-radius:999px;
+      white-space:nowrap;
+    }
+
+    /* Checkout */
+    .checkout{
+      margin-top:18px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      padding:16px;
+      display:none;
+    }
+    .checkout.show{display:block}
+    .checkout h2{
+      color:var(--purple-2);
+      margin-bottom:10px;
+      font-size:1.2rem;
+    }
+    .checkout-grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1fr;
+    }
+    .checkout-cart{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      background:#fffdf4;
+    }
+    .cart-row{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding:8px 0;
+      border-bottom:1px dashed #e7dfb7;
+      font-size:.95rem;
+    }
+    .cart-row:last-child{border-bottom:none}
+    .total{
+      margin-top:8px;
+      display:flex;
+      justify-content:space-between;
+      font-weight:1000;
+      color:var(--purple);
+    }
+    .form{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      background:#fafaff;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin-bottom:10px;
+    }
+    .field label{font-weight:900;color:var(--purple-2)}
+    .field input,.field textarea,.field select{
+      padding:12px;
+      border-radius:12px;
+      border:1px solid #d7d7df;
+      background:#fff;
+    }
+    .paybtn{
+      width:100%;
+      border:none;
+      border-radius:999px;
+      padding:13px 16px;
+      cursor:pointer;
+      font-weight:1000;
+      background:var(--purple);
+      color:#fff;
+    }
+    .status{
+      display:none;
+      margin-top:10px;
+      border-radius:12px;
+      padding:12px;
+      font-weight:900;
+      font-size:.95rem;
+    }
+    .status.show{display:block}
+    .status.ok{background:#e6f7ea;color:#17673b;border:1px solid #b7e3c3}
+    .status.err{background:#fdeaea;color:#8f1e1e;border:1px solid #f2bcbc}
+    .status.info{background:#eef4ff;color:#1c4b91;border:1px solid #c8dafc}
+
+    .footer{
+      width:min(1100px,94%);
+      margin:24px auto 14px;
+      padding:12px 14px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:.92rem;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .footer a{
+      color:var(--purple);
+      font-weight:700;
+    }
+
+    /* Chat Widget */
+    .chat-bubble{
+      position:fixed;
+      bottom:80px;
+      right:24px;
+      z-index:1300;
+      width:56px;
+      height:56px;
+      border-radius:50%;
+      background:var(--purple);
+      color:#fff;
+      border:none;
+      cursor:pointer;
+      box-shadow:0 12px 30px rgba(0,0,0,.2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.5rem;
+      transition:.3s ease;
+    }
+    .chat-bubble:hover{
+      transform:scale(1.1);
+      box-shadow:0 14px 35px rgba(0,0,0,.25);
+    }
+
+    .chat-widget{
+      position:fixed;
+      bottom:100px;
+      right:24px;
+      z-index:1300;
+      width:380px;
+      max-width:90vw;
+      height:520px;
+      background:#fff;
+      border-radius:18px;
+      box-shadow:0 14px 40px rgba(0,0,0,.18);
+      display:none;
+      flex-direction:column;
+      overflow:hidden;
+      animation:slideUp .3s ease;
+    }
+    .chat-widget.active{display:flex}
+    @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+    .chat-header{
+      background:var(--purple);
+      color:#fff;
+      padding:16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-shrink:0;
+    }
+    .chat-header h3{font-size:1.05rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+    .chat-header p{font-size:.85rem;opacity:.9}
+    .chat-status{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:pulse .2s infinite;}
+    @keyframes pulse{0%{opacity:1}50%{opacity:.6}100%{opacity:1}}
+    .chat-close{
+      background:none;
+      border:none;
+      color:#fff;
+      font-size:1.4rem;
+      cursor:pointer;
+      opacity:.9;
+      padding:4px 8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:.2s ease;
+      line-height:1;
+    }
+    .chat-close:hover{opacity:1;background:rgba(255,255,255,.1);border-radius:4px}
+
+    .chat-messages{
+      flex:1;
+      overflow-y:auto;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      background:#fafbfc;
+    }
+    .chat-messages::-webkit-scrollbar{width:6px}
+    .chat-messages::-webkit-scrollbar-track{background:transparent}
+    .chat-messages::-webkit-scrollbar-thumb{background:#d0d5db;border-radius:3px}
+
+    .chat-message{
+      display:flex;
+      gap:8px;
+      align-items:flex-end;
+    }
+    .chat-message.user{justify-content:flex-end}
+    .chat-message.bot{justify-content:flex-start}
+
+    .chat-bubble-user{
+      background:var(--purple);
+      color:#fff;
+      padding:10px 14px;
+      border-radius:14px;
+      font-size:.95rem;
+      max-width:75%;
+      word-wrap:break-word;
+      border-bottom-right-radius:4px;
+    }
+    .chat-bubble-bot{
+      background:#e8eaf6;
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:14px;
+      font-size:.95rem;
+      max-width:75%;
+      word-wrap:break-word;
+      border-bottom-left-radius:4px;
+    }
+
+    .chat-input-box{
+      padding:12px 16px;
+      border-top:1px solid #e5e7eb;
+      display:flex;
+      gap:8px;
+      flex-shrink:0;
+      background:#fff;
+    }
+    .chat-input-box input{
+      flex:1;
+      padding:10px 12px;
+      border:1px solid #d0d5db;
+      border-radius:999px;
+      font-size:.95rem;
+      font-family:inherit;
+    }
+    .chat-input-box input:focus{
+      outline:none;
+      border-color:var(--purple);
+      box-shadow:0 0 0 3px rgba(91,44,131,.1);
+    }
+    .chat-send-btn{
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      border:none;
+      background:var(--purple);
+      color:#fff;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.1rem;
+      transition:.2s ease;
+    }
+    .chat-send-btn:hover{background:var(--purple-2)}
+    .chat-send-btn:disabled{opacity:.5;cursor:not-allowed}
+
+    .chat-loading{
+      display:flex;
+      gap:4px;
+      align-items:center;
+    }
+    .chat-loading span{
+      width:6px;
+      height:6px;
+      background:var(--muted);
+      border-radius:50%;
+      animation:bounce .6s infinite;
+    }
+    .chat-loading span:nth-child(2){animation-delay:.1s}
+    .chat-loading span:nth-child(3){animation-delay:.2s}
+    @keyframes bounce{0%,80%,100%{opacity:.5}40%{opacity:1}}
+
+    @media (max-width: 500px){
+      .card { min-width: 160px; max-width: 160px; }
+      .card-img { height: 100px; }
+    }
+
+    @media (max-width:480px){
+      .chat-widget{width:90vw;right:5vw;height:60vh}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="splash">
+    <img src="images/logo.png" alt="Tenge Foods Logo">
+    <h1>Tenge Foods</h1>
+    <p>Karibu & Enjoy</p>
+  </div>
+
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand">
+        <img id="logo" src="images/logo.png" alt="Logo" />
+        <div class="name">
+          <strong>Tenge Foods</strong>
+          <span>Order fast • Pay with M-Pesa • 0722706770</span>
+        </div>
+      </div>
+
+      <div class="app-actions">
+        <span id="accountNavArea">
+          <a href="/account" class="pill"><i class="bi bi-person-circle"></i> Account</a>
+        </span>
+        <a href="#checkout" class="pill cart"><i class="bi bi-cart"></i> Cart: <span id="navCartCount">0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="search-wrap">
+    <div class="search-container">
+      <i class="bi bi-search"></i>
+      <input 
+        id="searchInput" 
+        type="text" 
+        placeholder="Search menu items..."
+      />
+      <button class="search-clear" id="clearSearchBtn" aria-label="Clear search">
+        <i class="bi bi-x-circle-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="trackingStrip" class="tracking-strip">
+    <div id="trackingContent"></div>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="categoryTabs"></div>
+  </div>
+
+  <main>
+    <div id="sections"></div>
+
+    <section id="checkout" class="checkout">
+      <h2>Checkout</h2>
+      <div class="checkout-grid">
+        <div class="checkout-cart" id="checkoutCart"></div>
+
+        <div class="form">
+          <form id="orderForm">
+            <div class="field">
+              <label for="name">Full Name</label>
+              <input id="name" required placeholder="Your name" />
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" required placeholder="07XXXXXXXX" />
+            </div>
+            <div class="field">
+              <label for="location">Delivery Location</label>
+              <input id="location" required placeholder="Estate / Street / Area" />
+              <small style="color: var(--muted); font-size: 0.85rem;">Free delivery within Mombasa 160.</small>
+            </div>
+            <div class="field">
+              <label for="deliveryType">Order Type</label>
+              <select id="deliveryType" required>
+                <option value="Delivery">Delivery</option>
+                <option value="Pickup">Pickup</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="notes">Notes (optional)</label>
+              <textarea id="notes" rows="3" placeholder="Any special instructions?"></textarea>
+            </div>
+
+            <button class="paybtn" id="payBtn" type="submit"><i class="bi bi-wallet2"></i> Pay with M-Pesa</button>
+            <div class="field payment-guide">
+              <small>Alternative: pay via till <strong>5673644</strong> on M-Pesa. Select Lipa na M-Pesa &gt; Buy Goods , enter till number <b>5673644</b>, add your name or phone number as the account reference, then confirm the payment.</small>
+            </div>
+            <div id="statusBox" class="status info"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cartbar" id="cartBar">
+    <div class="cartbar-inner">
+      <div>
+        <strong>View cart • <span id="cartBarCount">0</span> item(s)</strong><br/>
+        <span>Total KES <span id="cartBarTotal">0</span></span>
+      </div>
+      <button class="cartbar-btn" id="viewCartBtn"><i class="bi bi-eye"></i> View cart</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Call us: <a href="tel:0722706770">0722706770</a> • By using Tenge Foods, you agree to our</span>
+    <a href="terms.html">Terms & Conditions</a>
+    <span class="footer-credit">• Site created by <a href="https://vincevisiontech.github.io/" target="_blank" rel="noopener noreferrer">VinceVision</a></span>
+  </div>
+
+  <!-- Chat Widget -->
+  <button id="chatBubble" class="chat-bubble" title="Need help? Ask our AI assistant">
+    <i class="bi bi-chat-dots" style="font-size: 1.5rem;"></i>
+  </button>
+
+  <div id="chatWidget" class="chat-widget">
+    <div class="chat-header">
+      <div>
+        <h3>
+          <i class="bi bi-robot" style="font-size: 1.1rem;"></i> 
+          Tenge Assistant
+          <span class="chat-status" title="Online"></span>
+        </h3>
+        <p>We're here to help!</p>
+      </div>
+      <button class="chat-close" id="chatClose" title="Close chat">
+        <i class="bi bi-x" style="font-size: 1.2rem;"></i>
+      </button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="chat-input-box">
+      <input type="text" id="chatInput" placeholder="Ask about menu, orders, delivery..." />
+      <button id="chatSendBtn" class="chat-send-btn" title="Send message">
+        <i class="bi bi-send"></i>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    if (window.history.replaceState) {
+      const sanitizedUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}`;
+      if (window.location.href !== sanitizedUrl) {
+        window.history.replaceState({}, document.title, sanitizedUrl);
+      }
+    }
+
+    // --------- DATA (with image placeholders) ----------
+    const items = [
+      // Breakfast
+      { id: 1, category: "Breakfast", name: "Chips Plain", price: 150, description: "Crispy plain chips.", image: "images/chips-plain.jpg" },
+      { id: 2, category: "Breakfast", name: "Chicken Full", price: 810, description: "Full chicken serving.", image: "images/chicken-full.jpg" },
+      { id: 3, category: "Breakfast", name: "Githeri", price: 110, description: "Traditional Kenyan githeri.", image: "images/githeri.jpg" },
+      { id: 4, category: "Breakfast", name: "Pilau", price: 170, description: "Spiced and filling pilau.", image: "images/pilau.jpg" },
+      { id: 5, category: "Breakfast", name: "Chapati", price: 30, description: "Soft fresh chapati.", image: "images/chapati.jpg" },
+
+      // Main
+      { id: 6, category: "Main", name: "Ugali + Beef Stew", price: 190, description: "Classic ugali served with beef stew.", image: "images/ugali-beef-stew.jpg" },
+      { id: 7, category: "Main", name: "Ugali + Chicken", price: 290, description: "Ugali with chicken.", image: "images/ugali-chicken.jpg" },
+      { id: 8, category: "Main", name: "Ugali + Fish", price: 210, description: "Ugali with fish.", image: "images/ugali-fish.jpg" },
+      { id: 9, category: "Main", name: "Ugali + Beans / Yellow Beans", price: 110, description: "Ugali served with beans.", image: "images/ugali-beans.jpg" },
+      { id: 10, category: "Main", name: "Ugali + Kamande", price: 130, description: "Ugali served with kamande.", image: "images/ugali-kamande.jpg" },
+
+      { id: 11, category: "Main", name: "Rice + Beef Stew", price: 190, description: "Rice with beef stew.", image: "images/rice-beef-stew.jpg" },
+      { id: 12, category: "Main", name: "Rice + Chicken", price: 290, description: "Rice with chicken.", image: "images/rice-chicken.jpg" },
+      { id: 13, category: "Main", name: "Rice + Fish", price: 210, description: "Rice with fish.", image: "images/rice-fish.jpg" },
+      { id: 14, category: "Main", name: "Rice + Beans / Yellow Beans", price: 110, description: "Rice served with beans.", image: "images/rice-beans.jpg" },
+      { id: 15, category: "Main", name: "Rice + Kamande", price: 130, description: "Rice with kamande.", image: "images/rice-kamande.jpg" },
+
+      { id: 16, category: "Main", name: "Chapati (2) + Beef Stew", price: 190, description: "Two chapatis with beef stew.", image: "images/chapati-beef-stew.jpg" },
+      { id: 17, category: "Main", name: "Chapati (2) + Chicken", price: 290, description: "Two chapatis with chicken.", image: "images/chapati-chicken.jpg" },
+      { id: 18, category: "Main", name: "Chapati (2) + Fish", price: 210, description: "Two chapatis with fish.", image: "images/chapati-fish.jpg" },
+      { id: 19, category: "Main", name: "Chapati (2) + Beans", price: 110, description: "Two chapatis with beans.", image: "images/chapati-beans.jpg" },
+      { id: 20, category: "Main", name: "Chapati (2) + Kamande", price: 130, description: "Two chapatis with kamande.", image: "images/chapati-kamande.jpg" },
+
+      { id: 21, category: "Main", name: "Chips + Beef Stew", price: 290, description: "Chips with beef stew.", image: "images/chips-beef-stew.jpg" },
+      { id: 22, category: "Main", name: "Chips + Chicken", price: 290, description: "Chips with chicken.", image: "images/chips-chicken.jpg" },
+      { id: 23, category: "Main", name: "Chips + Fish", price: 310, description: "Chips with fish.", image: "images/chips-fish.jpg" },
+
+      // Drinks
+      { id: 24, category: "Drinks", name: "Tea", price: 40, description: "Hot Kenyan tea.", image: "images/tea.jpg" },
+      { id: 25, category: "Drinks", name: "Mandazi", price: 20, description: "Fresh mandazi.", image: "images/mandazi.jpg" },
+      { id: 26, category: "Drinks", name: "Toast", price: 30, description: "Toasted bread.", image: "images/toast.jpg" },
+      { id: 27, category: "Drinks", name: "Eggs (2)", price: 60, description: "Two eggs.", image: "images/eggs.jpg" },
+      { id: 28, category: "Drinks", name: "Smokie", price: 60, description: "Quick snack.", image: "images/smokie.jpg" },
+      { id: 29, category: "Drinks", name: "Sausage", price: 60, description: "Tasty sausage snack.", image: "images/sausage.jpg" },
+      { id: 30, category: "Drinks", name: "Soda", price: 70, description: "Cold soda.", image: "images/soda.jpg" },
+      { id: 31, category: "Drinks", name: "Water", price: 90, description: "Bottled water.", image: "images/water.jpg" },
+      { id: 32, category: "Drinks", name: "1 Litre Water", price: 110, description: "Large bottled water.", image: "images/water-1l.jpg" },
+      { id: 33, category: "Breakfast", name: "Samosa", price: 30, description: "Crispy samosa.", image: "images/samosa.jpg" },
+      { id: 34, category: "Drinks", name: "Juice", price: 80, description: "Fresh juice.", image: "images/juice.jpg" },
+      { id: 35, category: "Breakfast", name: "Sweet Potatoes", price: 30, description: "Sweet potatoes.", image: "images/sweet-potatoes.jpg" }
+    ];
+
+    const stripSteps = [
+      { key: "payment_success", label: "Payment" },
+      { key: "pending", label: "Pending" },
+      { key: "accepted", label: "Accepted" },
+      { key: "in_kitchen", label: "Kitchen" },
+      { key: "ready_for_pickup", label: "Ready" },
+      { key: "out_for_delivery", label: "Delivery" },
+      { key: "delivered", label: "Delivered" }
+    ];
+
+    const categories = ["All", "Picked", "Breakfast", "Main", "Drinks"];
+    let activeCategory = "All";
+    let searchQuery = "";
+
+    let cart = [];
+    let currentOrderRef = null;
+    let statusPoller = null;
+
+    function kes(n){ return Number(n||0).toLocaleString(); }
+
+    function qtyOf(id){
+      const f = cart.find(x=>x.id===id);
+      return f ? f.quantity : 0;
+    }
+
+    function getCartTotals(){
+      return {
+        count: cart.reduce((s,i)=>s+i.quantity,0),
+        total: cart.reduce((s,i)=>s+(i.price*i.quantity),0)
+      };
+    }
+
+    function categoryIcon(category){
+      switch(category){
+        case "Picked": return "bi-star-fill";
+        case "Breakfast": return "bi-sun";
+        case "Main": return "bi-egg-fried";
+        case "Drinks": return "bi-cup-hot";
+        default: return "bi-list";
+      }
+    }
+
+    function add(id){
+      const found = cart.find(x=>x.id===id);
+      if(found) found.quantity += 1;
+      else{
+        const item = items.find(i=>i.id===id);
+        cart.push({ ...item, quantity: 1 });
+      }
+      setTimeout(() => renderAll(), 10);
+      showCartBarIfNeeded();
+    }
+    function inc(id){
+      const found = cart.find(x=>x.id===id);
+      if(found) found.quantity += 1;
+      renderAll(); showCartBarIfNeeded();
+    }
+    function dec(id){
+      const found = cart.find(x=>x.id===id);
+      if(!found) return;
+      if(found.quantity > 1) found.quantity -= 1;
+      else cart = cart.filter(x=>x.id!==id);
+      renderAll(); showCartBarIfNeeded();
+    }
+
+    function renderTabs(){
+      const el = document.getElementById("categoryTabs");
+      el.innerHTML = categories.map(c => {
+        const label = c === "Picked" ? "Picked for you" : c;
+        return `
+          <button class="tab ${c===activeCategory?'active':''}" onclick="setCategory('${c}')">
+            <i class="bi ${categoryIcon(c)}"></i> ${label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setCategory(c){
+      activeCategory = c;
+      renderTabs();
+      renderSections();
+
+      // scroll to the section
+      setTimeout(() => {
+        if(c === "All") window.scrollTo({ top: 0, behavior: "smooth" });
+        else {
+          const id = c === "Picked" ? "section-picked" : `section-${c.toLowerCase()}`;
+          const target = document.getElementById(id);
+          if(target) target.scrollIntoView({ behavior:"smooth", block:"start" });
+        }
+      }, 10);
+    }
+
+    function cardHTML(item){
+      const q = qtyOf(item.id);
+      const action = q<=0
+        ? `<button class="plus" aria-label="Add ${item.name}" onclick="add(${item.id})">+</button>`
+        : `<div class="qty-controls" aria-label="Quantity controls for ${item.name}">
+            <button class="qbtn" onclick="dec(${item.id})">-</button>
+            <div class="qval">${q}</div>
+            <button class="qbtn" onclick="inc(${item.id})">+</button>
+          </div>`;
+      const icon = categoryIcon(item.category);
+
+      return `
+        <div class="card">
+          <img class="card-img" src="${item.image}" alt="${item.name}">
+          <div class="card-body">
+            <div class="card-meta"><i class="bi ${icon}"></i> ${item.category}</div>
+            <div class="card-title">${item.name}</div>
+            <div class="card-price">KES ${kes(item.price)}</div>
+            <div class="card-desc">${item.description}</div>
+          </div>
+          <div class="qbadge ${q>0?'show':''}">${q}</div>
+          ${action}
+        </div>
+      `;
+    }
+
+    function renderRail(title, subtitle, list, sectionId){
+      const cards = list.map(cardHTML).join("");
+      return `
+        <section class="section" id="${sectionId}">
+          <div class="section-head">
+            <h2>${title}</h2>
+            <div class="small">${subtitle || ""}</div>
+          </div>
+          <div class="rail">${cards}</div>
+        </section>
+      `;
+    }
+
+    function renderSections(){
+      const el = document.getElementById("sections");
+
+      // Filter items by search query if active
+      let filtered = items;
+      if(searchQuery.trim()){
+        const q = searchQuery.toLowerCase();
+        filtered = items.filter(i => 
+          i.name.toLowerCase().includes(q) || 
+          i.description.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q)
+        );
+      }
+
+      // Picked for you: first 10 items (you can change later to true recommendations)
+      const picked = filtered.slice(0, 10);
+
+      const breakfast = filtered.filter(i=>i.category==="Breakfast");
+      const main = filtered.filter(i=>i.category==="Main");
+      const drinks = filtered.filter(i=>i.category==="Drinks");
+
+      // If specific category chosen, show only that rail
+      if(activeCategory === "Breakfast"){
+        el.innerHTML = renderRail("Breakfast / Light", "Swipe to explore", breakfast, "section-breakfast");
+        return;
+      }
+      if(activeCategory === "Main"){
+        el.innerHTML = renderRail("Main Meals", "Swipe to explore", main, "section-main");
+        return;
+      }
+      if(activeCategory === "Drinks"){
+        el.innerHTML = renderRail("Drinks & Snacks", "Swipe to explore", drinks, "section-drinks");
+        return;
+      }
+      if(activeCategory === "Picked"){
+        el.innerHTML = renderRail("Picked for you", "Swipe to explore", picked, "section-picked");
+        return;
+      }
+
+      // All: show all rails
+      el.innerHTML = `
+        ${renderRail("Picked for you", "Swipe left/right to browse", picked, "section-picked")}
+        ${renderRail("Breakfast / Light", "Swipe left/right to browse", breakfast, "section-breakfast")}
+        ${renderRail("Main Meals", "Swipe left/right to browse", main, "section-main")}
+        ${renderRail("Drinks & Snacks", "Swipe left/right to browse", drinks, "section-drinks")}
+      `;
+    }
+
+    function renderCheckoutCart(){
+      const box = document.getElementById("checkoutCart");
+      const totals = getCartTotals();
+
+      if(totals.count === 0){
+        box.innerHTML = `<div style="color:#6b6b6b;font-weight:900;">Cart is empty.</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        ${cart.map(i=>`
+          <div class="cart-row">
+            <div><strong>${i.name}</strong> × ${i.quantity}</div>
+            <div><strong>KES ${kes(i.price*i.quantity)}</strong></div>
+          </div>
+        `).join("")}
+        <div class="total">
+          <div>Total</div>
+          <div>KES ${kes(totals.total)}</div>
+        </div>
+      `;
+    }
+
+    function showCartBarIfNeeded(){
+      const totals = getCartTotals();
+      const bar = document.getElementById("cartBar");
+
+      document.getElementById("navCartCount").textContent = totals.count;
+      document.getElementById("cartBarCount").textContent = totals.count;
+      document.getElementById("cartBarTotal").textContent = kes(totals.total);
+
+      if(totals.count > 0) bar.classList.add("show");
+      else bar.classList.remove("show");
+    }
+
+    function openCheckout(){
+      const checkout = document.getElementById("checkout");
+      checkout.classList.add("show");
+      renderCheckoutCart();
+      checkout.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("viewCartBtn").addEventListener("click", openCheckout);
+
+    function showStatus(msg, type="info"){
+      const box = document.getElementById("statusBox");
+      box.className = `status show ${type==="success"?"ok":type==="error"?"err":"info"}`;
+      box.textContent = msg;
+    }
+
+    function normalizePhoneFront(phone){
+      let cleaned = String(phone||"").replace(/\s+/g,'');
+      if (cleaned.startsWith("07")) return "+254" + cleaned.slice(1);
+      if (cleaned.startsWith("254")) return "+" + cleaned;
+      if (cleaned.startsWith("+254")) return cleaned;
+      return cleaned;
+    }
+
+    // Tracking strip
+    function stripCurrentStage(order){
+      if(!order) return null;
+      if(order.payment_status !== "success") return "payment_success";
+      return order.order_status || "pending";
+    }
+
+    function renderTrackingStrip(user, orders){
+      const strip = document.getElementById("trackingStrip");
+      const content = document.getElementById("trackingContent");
+
+      if(!user){
+        strip.classList.remove("show");
+        content.innerHTML = "";
+        return;
+      }
+
+      const activeOrder = (orders || []).find(o => o.order_status !== "cancelled" && o.order_status !== "delivered");
+
+      if(!activeOrder){
+        strip.classList.add("show");
+        content.innerHTML = `
+          <div class="tracking-top">
+            <div>
+              <h3><i class="bi bi-truck"></i> Welcome back, ${user.fullName}</h3>
+              <p>No active order right now. You can place an order from the menu below.</p>
+            </div>
+            <button class="track-btn" onclick="window.location.href='/account-dashboard'"><i class="bi bi-box2"></i> My Orders</button>
+          </div>
+        `;
+        return;
+      }
+
+      const stage = stripCurrentStage(activeOrder);
+      const idx = stripSteps.findIndex(s => s.key===stage);
+
+      strip.classList.add("show");
+      content.innerHTML = `
+        <div class="tracking-top">
+          <div>
+            <h3>${user.fullName} • ${activeOrder.order_ref}</h3>
+            <p>Progress: ${String(activeOrder.order_status).replaceAll("_"," ")}</p>
+          </div>
+          <button class="track-btn" onclick="window.location.href='/account-dashboard'"><i class="bi bi-geo-alt"></i> Track order</button>
+        </div>
+
+        <div class="progress">
+          ${stripSteps.map((s,i)=>{
+            const cls = i<idx ? "pstep done" : i===idx ? "pstep current" : "pstep";
+            return `
+              <div class="${cls}">
+                <div class="dot"></div>
+                <div class="label">${s.label}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // Navbar customer state
+    async function customerLogout(e){
+      if(e) e.preventDefault();
+      await fetch("/api/customers/logout", { method:"POST" });
+      window.location.href = "/";
+    }
+
+    async function checkCustomerNavAndTracking(){
+      try{
+        const meRes = await fetch("/api/customers/me");
+        const me = await meRes.json();
+        const navArea = document.getElementById("accountNavArea");
+
+        if(me.authenticated){
+          navArea.innerHTML = `
+            <a href="/account-dashboard" class="pill"><i class="bi bi-person-circle"></i> My Account</a>
+            <a href="#" class="pill" onclick="customerLogout(event)"><i class="bi bi-box-arrow-right"></i> Logout</a>
+          `;
+
+          // autofill checkout form from session
+          if(document.getElementById("name") && !document.getElementById("name").value){
+            document.getElementById("name").value = me.user.fullName || "";
+          }
+          if(document.getElementById("phone") && !document.getElementById("phone").value){
+            const p = me.user.phone || "";
+            if(p.startsWith("254") && p.length >= 12){
+              document.getElementById("phone").value = "0" + p.slice(-9);
+            }
+          }
+
+          const ordRes = await fetch("/api/customers/orders");
+          const orders = ordRes.ok ? await ordRes.json() : [];
+          renderTrackingStrip(me.user, orders);
+        }else{
+          navArea.innerHTML = `<a href="/account" class="pill"><i class="bi bi-person-circle"></i> Account</a>`;
+          renderTrackingStrip(null, []);
+        }
+      }catch(err){
+        console.error(err);
+      }
+    }
+
+    // Payment + cart clearing
+    async function pollOrder(orderRef){
+      if(statusPoller) clearInterval(statusPoller);
+
+      statusPoller = setInterval(async ()=>{
+        try{
+          const ordRes = await fetch("/api/customers/orders");
+          if(!ordRes.ok) return;
+          const orders = await ordRes.json();
+          const order = orders.find(o=>o.order_ref===orderRef);
+          if(!order) return;
+
+          const meRes = await fetch("/api/customers/me");
+          const me = await meRes.json();
+          if(me.authenticated){
+            renderTrackingStrip(me.user, orders);
+          }
+
+          if(order.payment_status === "success"){
+            showStatus(`Payment successful. Progress: ${String(order.order_status).replaceAll("_"," ")}.`, "success");
+
+            // clear cart after payment success
+            if(cart.length > 0){
+              cart = [];
+              renderAll();
+              showCartBarIfNeeded();
+            }
+
+            if(order.order_status === "delivered" || order.order_status === "cancelled"){
+              clearInterval(statusPoller);
+            }
+          } else if(order.payment_status === "failed"){
+            showStatus("Payment failed. Order cancelled.", "error");
+            clearInterval(statusPoller);
+          } else {
+            showStatus("M-Pesa prompt sent. Complete payment on your phone.", "info");
+          }
+        }catch(err){
+          console.error(err);
+        }
+      }, 4000);
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+
+      // must be logged in
+      const meRes = await fetch("/api/customers/me");
+      const me = await meRes.json();
+      if(!me.authenticated){
+        showStatus("Please login to place your order.", "error");
+        setTimeout(()=>window.location.href="/account", 900);
+        return;
+      }
+
+      const totals = getCartTotals();
+      if(totals.count === 0){
+        showStatus("Your cart is empty.", "error");
+        return;
+      }
+
+      const payBtn = document.getElementById("payBtn");
+      payBtn.disabled = true;
+      payBtn.textContent = "Processing...";
+
+      const payload = {
+        customerName: document.getElementById("name").value.trim(),
+        phone: normalizePhoneFront(document.getElementById("phone").value.trim()),
+        location: document.getElementById("location").value.trim(),
+        orderType: document.getElementById("deliveryType").value,
+        notes: document.getElementById("notes").value.trim(),
+        items: cart.map(i=>({
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+          lineTotal: i.price * i.quantity
+        })),
+        amount: totals.total
+      };
+
+      try{
+        const res = await fetch("/api/pay", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error || "Payment initiation failed.");
+
+        currentOrderRef = data.orderRef;
+        showStatus(data.message || "M-Pesa prompt sent. Complete payment on your phone.", "info");
+        openCheckout();
+        pollOrder(currentOrderRef);
+      }catch(err){
+        showStatus(err.message || "Payment failed.", "error");
+      }finally{
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay with M-Pesa";
+      }
+    });
+
+    function renderAll(){
+      renderTabs();
+      renderSections();
+      renderCheckoutCart();
+      showCartBarIfNeeded();
+    }
+
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('show', searchQuery.length > 0);
+      activeCategory = 'All'; // Reset to All when searching
+      renderAll();
+      // Scroll to sections
+      setTimeout(() => {
+        const sections = document.getElementById('sections');
+        if(sections) sections.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 10);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.remove('show');
+      renderAll();
+    });
+
+    // init
+    renderAll();
+    checkCustomerNavAndTracking();
+
+    function setPayBtnProcessing(){
+      const btn = document.getElementById('payBtn');
+      btn.classList.add('processing');
+      btn.innerHTML = '<i class="bi bi-arrow-repeat paybtn-spinner"></i>';
+    }
+    function setPayBtnSuccess(){
+      const btn = document.getElementById('payBtn');
+      btn.classList.add('success');
+      btn.innerHTML = '<span class="paybtn-icon">✓</span>';
+    }
+    function setPayBtnError(){
+      const btn = document.getElementById('payBtn');
+      btn.classList.add('error');
+      btn.innerHTML = '<span class="paybtn-icon">✕</span>';
+    }
+    function resetPayBtn(){
+      const btn = document.getElementById('payBtn');
+      btn.classList.remove('processing','success','error');
+      btn.innerHTML = '<i class="bi bi-wallet2"></i> Pay with M-Pesa';
+      btn.disabled = false;
+    }
+
+    // Double-click logo for admin access
+    document.getElementById('logo').addEventListener('dblclick', () => {
+      window.location.href = '/admin';
+    });
+
+    // --------- CHAT WIDGET ---------
+    let chatHistory = [];
+
+    const chatBubble = document.getElementById('chatBubble');
+    const chatWidget = document.getElementById('chatWidget');
+    const chatClose = document.getElementById('chatClose');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const chatMessages = document.getElementById('chatMessages');
+
+    chatBubble.addEventListener('click', () => {
+      chatWidget.classList.add('active');
+      chatInput.focus();
+    });
+
+    chatClose.addEventListener('click', () => {
+      chatWidget.classList.remove('active');
+    });
+
+    chatSendBtn.addEventListener('click', sendChatMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    async function sendChatMessage(){
+      const message = chatInput.value.trim();
+      if(!message) return;
+
+      chatInput.value = '';
+      chatSendBtn.disabled = true;
+
+      // Display user message
+      addChatMessage(message, 'user');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        if(!res.ok) throw new Error('Failed to get response');
+        const data = await res.json();
+
+        addChatMessage(data.reply, 'bot');
+      } catch(err) {
+        addChatMessage('Sorry, I encountered an error. Please try again later.', 'bot');
+        console.error('Chat error:', err);
+      } finally {
+        chatSendBtn.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    function addChatMessage(text, sender){
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `chat-message ${sender}`;
+      
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-bot';
+      bubble.textContent = text;
+      
+      msgDiv.appendChild(bubble);
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Initial greeting
+    setTimeout(() => {
+      addChatMessage('👋 Hi! I\'m your Tenge Foods assistant. Ask me about our menu, prices, orders, or anything about Tenge Foods!', 'bot');
+    }, 500);
+  </script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenge Foods Admin Login</title>
+  <style>
+    :root{
+      --yellow:#f4c318;
+      --red:#b51618;
+      --navy:#12182b;
+      --navy-2:#1b2340;
+      --white:#ffffff;
+      --bg:#f6f7fb;
+      --text:#222;
+      --muted:#666;
+      --success:#198754;
+      --danger:#dc3545;
+      --shadow:0 20px 40px rgba(0,0,0,.12);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      min-height:100vh;
+      font-family:Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(244,195,24,.12), transparent 20%),
+        linear-gradient(135deg, rgba(18,24,43,.95), rgba(27,35,64,.88));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      color:var(--text);
+    }
+
+    .login-card{
+      width:100%;
+      max-width:460px;
+      background:var(--white);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .login-top{
+      background:linear-gradient(135deg,var(--red),var(--navy));
+      color:#fff;
+      text-align:center;
+      padding:28px 24px;
+    }
+
+    .login-top img{
+      width:88px;
+      height:88px;
+      object-fit:contain;
+      border-radius:50%;
+      background:#fff;
+      padding:8px;
+      margin:0 auto 14px;
+    }
+
+    .login-top h1{
+      color:var(--yellow);
+      font-size:1.8rem;
+      margin-bottom:6px;
+    }
+
+    .login-top p{
+      color:#f0f0f0;
+      font-size:.96rem;
+    }
+
+    .login-body{
+      padding:28px 24px 30px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:16px;
+    }
+
+    .field label{
+      font-weight:800;
+      color:var(--navy);
+    }
+
+    .field input{
+      width:100%;
+      padding:14px 15px;
+      border:1px solid #d9d9d9;
+      border-radius:14px;
+      font-size:1rem;
+    }
+
+    .field input:focus{
+      outline:none;
+      border-color:var(--yellow);
+      box-shadow:0 0 0 4px rgba(244,195,24,.15);
+    }
+
+    .password-container{
+      position:relative;
+    }
+
+    .toggle-password{
+      position:absolute;
+      right:15px;
+      top:50%;
+      transform:translateY(-50%);
+      background:none;
+      border:none;
+      cursor:pointer;
+      font-size:1.2em;
+      color:var(--muted);
+    }
+
+    .btn{
+      width:100%;
+      border:none;
+      border-radius:999px;
+      padding:14px 18px;
+      font-weight:800;
+      cursor:pointer;
+      background:var(--yellow);
+      color:var(--navy);
+      margin-top:8px;
+    }
+
+    .helper{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:.92rem;
+      text-align:center;
+    }
+
+    .status-box{
+      display:none;
+      margin-top:16px;
+      padding:14px;
+      border-radius:14px;
+      font-weight:700;
+      font-size:.95rem;
+    }
+
+    .status-success{
+      background:#e7f8ec;
+      color:var(--success);
+      border:1px solid #bde5c8;
+    }
+
+    .status-error{
+      background:#fdeaea;
+      color:var(--danger);
+      border:1px solid #f3c0c6;
+    }
+
+    .status-info{
+      background:#eef4ff;
+      color:#1d4ed8;
+      border:1px solid #c7dbff;
+    }
+
+    .reset-box{
+      display:none;
+      margin-top:16px;
+      padding:16px;
+      border-radius:16px;
+      background:#fff9e8;
+      border:1px solid #f5df95;
+    }
+
+    .reset-box h3{
+      color:var(--navy);
+      margin-bottom:10px;
+    }
+
+    .reset-box input{
+      width:100%;
+      padding:14px 15px;
+      border:1px solid #d9d9d9;
+      border-radius:14px;
+      margin-bottom:10px;
+    }
+
+    .reset-btn{
+      width:100%;
+      border:none;
+      border-radius:999px;
+      padding:13px 18px;
+      font-weight:800;
+      cursor:pointer;
+      background:var(--red);
+      color:#fff;
+    }
+  </style>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-top">
+      <img src="images/logo.png" alt="Tenge Foods Logo">
+      <h1>Admin Login</h1>
+      <p>Sign in to access the Tenge Foods dashboard</p>
+    </div>
+
+    <div class="login-body">
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" value="admin" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-container">
+            <input type="password" id="password" placeholder="Enter password" required />
+            <button type="button" class="toggle-password" data-target="password">👁</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Login</button>
+        
+        <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" style="margin-top:14px;display:flex;justify-content:center;"></div>
+      </form>
+
+      <div class="helper">
+        <a href="javascript:void(0)" onclick="showPasswordReset()" style="color:var(--red)">Forgot Password?</a>
+      </div>
+
+      <div id="statusBox" class="status-box status-info"></div>
+
+      <div id="resetBox" class="reset-box" style="display:none;">
+        <h3>Reset Password</h3>
+        <div id="resetStep1">
+          <p style="margin-bottom:12px;color:var(--muted);font-size:.95rem;">Request password reset via OTP</p>
+          <div class="field">
+            <label for="resetMethod">OTP Method</label>
+            <select id="resetMethod" style="width:100%;padding:10px;border:1px solid #d9d9d9;border-radius:8px;">
+              <option value="email">Email</option>
+              <option value="sms">SMS</option>
+            </select>
+          </div>
+          <button class="reset-btn" onclick="requestAdminOTP()" style="background:var(--yellow);color:var(--navy);margin-top:10px;">Request OTP</button>
+          <button class="reset-btn" onclick="cancelAdminReset()" style="background:#999;margin-top:8px;">Back to Login</button>
+        </div>
+        <div id="resetStep2" style="display:none;">
+          <p style="margin-bottom:12px;color:var(--muted);font-size:.95rem;">Enter OTP and new password</p>
+          <div class="field">
+            <label for="resetOTP">Enter OTP</label>
+            <input type="text" id="resetOTP" placeholder="6-digit code" maxlength="6" />
+          </div>
+          <div class="field">
+            <label for="resetNewPassword">New Password</label>
+            <div class="password-container">
+              <input type="password" id="resetNewPassword" placeholder="Enter new password" />
+              <button type="button" class="toggle-password" data-target="resetNewPassword">👁</button>
+            </div>
+          </div>
+          <button class="reset-btn" onclick="verifyAdminOTPAndReset()">Reset Password</button>
+          <button class="reset-btn" onclick="cancelAdminReset()" style="background:#999;margin-top:8px;">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showStatus(message, type = "info") {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.className = `status-box status-${type}`;
+      box.textContent = message;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const token = grecaptcha.getResponse();
+
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, token })
+        });
+
+        const data = await res.json();
+
+        if (data.resetMode) {
+          document.getElementById("resetBox").style.display = "block";
+          showStatus(data.message, "info");
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(data.error || "Login failed.");
+        }
+
+        showStatus("Login successful. Redirecting...", "success");
+
+        setTimeout(() => {
+          window.location.href = "/dashboard";
+        }, 800);
+      } catch (error) {
+        showStatus(error.message || "Login failed.", "error");
+      }
+    });
+
+    async function resetPassword() {
+      const username = document.getElementById("username").value.trim();
+      const newPassword = document.getElementById("newPassword").value;
+
+      if (!newPassword) {
+        showStatus("Please enter a new password.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/admin/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, newPassword })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to reset password.");
+        }
+
+        showStatus("Password reset successful. You can now log in.", "success");
+        document.getElementById("resetBox").style.display = "none";
+        document.getElementById("password").value = "";
+        document.getElementById("newPassword").value = "";
+      } catch (error) {
+        showStatus(error.message || "Failed to reset password.", "error");
+      }
+    }
+
+    function showPasswordReset() {
+      document.getElementById("resetBox").style.display = "block";
+      document.getElementById("resetStep1").style.display = "block";
+      document.getElementById("resetStep2").style.display = "none";
+    }
+
+    function cancelAdminReset() {
+      document.getElementById("resetBox").style.display = "none";
+      document.getElementById("resetStep1").style.display = "block";
+      document.getElementById("resetStep2").style.display = "none";
+      document.getElementById("resetOTP").value = "";
+      document.getElementById("resetNewPassword").value = "";
+      showStatus("", "info");
+    }
+
+    async function requestAdminOTP() {
+      const username = document.getElementById("username").value.trim();
+      const method = document.getElementById("resetMethod").value;
+
+      if (!username) {
+        showStatus("Please enter your username.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/admin/request-password-reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, method })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to send OTP.");
+        }
+
+        showStatus(data.message, "success");
+        if (data.demo) showStatus(`${data.message}\n\n${data.demo}`, "success");
+        
+        // Show step 2
+        document.getElementById("resetStep1").style.display = "none";
+        document.getElementById("resetStep2").style.display = "block";
+      } catch (error) {
+        showStatus(error.message || "Failed to send OTP.", "error");
+      }
+    }
+
+    async function verifyAdminOTPAndReset() {
+      const username = document.getElementById("username").value.trim();
+      const otp = document.getElementById("resetOTP").value.trim();
+      const newPassword = document.getElementById("resetNewPassword").value;
+
+      if (!otp || !newPassword) {
+        showStatus("Please enter OTP and new password.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/admin/verify-otp-reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, otp, newPassword })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to reset password.");
+        }
+
+        showStatus(data.message, "success");
+        cancelAdminReset();
+        setTimeout(() => {
+          window.location.reload();
+        }, 2000);
+      } catch (error) {
+        showStatus(error.message || "Failed to reset password.", "error");
+      }
+    }
+
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const target = document.getElementById(this.dataset.target);
+        if (target.type === 'password') {
+          target.type = 'text';
+          this.textContent = '🙈';
+        } else {
+          target.type = 'password';
+          this.textContent = '👁';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

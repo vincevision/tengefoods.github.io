@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenge Foods | Account</title>
+  <style>
+    :root{
+      --yellow:#f4c318;
+      --red:#b51618;
+      --navy:#12182b;
+      --navy-2:#1b2340;
+      --white:#ffffff;
+      --bg:#f7f8fc;
+      --text:#1f1f1f;
+      --muted:#666;
+      --success:#198754;
+      --danger:#dc3545;
+      --radius:22px;
+      --shadow:0 20px 40px rgba(0,0,0,.10);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      min-height:100vh;
+      font-family:Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(244,195,24,.12), transparent 20%),
+        linear-gradient(135deg, rgba(18,24,43,.96), rgba(27,35,64,.90));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .card{
+      width:100%;
+      max-width:980px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      background:#fff;
+      border-radius:28px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .side{
+      background:linear-gradient(135deg,var(--red),var(--navy));
+      color:#fff;
+      padding:34px 28px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+
+    .side img{
+      width:90px;
+      height:90px;
+      object-fit:contain;
+      border-radius:50%;
+      background:#fff;
+      padding:8px;
+      margin-bottom:18px;
+    }
+
+    .side h1{
+      color:var(--yellow);
+      font-size:2rem;
+      margin-bottom:10px;
+    }
+
+    .side p{
+      color:#f1f1f1;
+      margin-bottom:14px;
+      line-height:1.6;
+    }
+
+    .form-wrap{
+      padding:30px 26px;
+    }
+
+    .tabs{
+      display:flex;
+      gap:10px;
+      margin-bottom:22px;
+    }
+
+    .tab-btn{
+      flex:1;
+      border:none;
+      padding:13px 15px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      background:#f1f2f6;
+      color:#333;
+    }
+
+    .tab-btn.active{
+      background:var(--yellow);
+      color:var(--navy);
+    }
+
+    .form-panel{
+      display:none;
+    }
+
+    .form-panel.active{
+      display:block;
+    }
+
+    .form-panel h2{
+      color:var(--navy);
+      margin-bottom:6px;
+    }
+
+    .form-panel p{
+      color:var(--muted);
+      margin-bottom:18px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:15px;
+    }
+
+    .field label{
+      font-weight:800;
+      color:var(--navy);
+    }
+
+    .field input{
+      width:100%;
+      padding:14px 15px;
+      border:1px solid #d9d9d9;
+      border-radius:14px;
+      font-size:1rem;
+    }
+
+    .field input:focus{
+      outline:none;
+      border-color:var(--yellow);
+      box-shadow:0 0 0 4px rgba(244,195,24,.14);
+    }
+
+    .password-container{
+      position:relative;
+    }
+
+    .toggle-password{
+      position:absolute;
+      right:15px;
+      top:50%;
+      transform:translateY(-50%);
+      background:none;
+      border:none;
+      cursor:pointer;
+      font-size:1.2em;
+      color:var(--muted);
+    }
+
+    .btn{
+      width:100%;
+      border:none;
+      padding:14px 18px;
+      border-radius:999px;
+      font-weight:800;
+      cursor:pointer;
+      background:var(--yellow);
+      color:var(--navy);
+      margin-top:4px;
+    }
+
+    .helper{
+      margin-top:14px;
+      text-align:center;
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .helper a{
+      color:var(--red);
+      font-weight:800;
+      text-decoration:none;
+    }
+
+    .status-box{
+      display:none;
+      margin-top:16px;
+      padding:14px;
+      border-radius:14px;
+      font-weight:700;
+      font-size:.95rem;
+    }
+
+    .status-success{
+      background:#e7f8ec;
+      color:var(--success);
+      border:1px solid #bde5c8;
+    }
+
+    .status-error{
+      background:#fdeaea;
+      color:var(--danger);
+      border:1px solid #f3c0c6;
+    }
+
+    .status-info{
+      background:#eef4ff;
+      color:#1d4ed8;
+      border:1px solid #c7dbff;
+    }
+
+    .reset-box{
+      display:none;
+      margin-top:16px;
+      padding:16px;
+      border-radius:16px;
+      background:#fff9e8;
+      border:1px solid #f5df95;
+    }
+
+    .reset-box h3{
+      color:var(--navy);
+      margin-bottom:10px;
+    }
+
+    .reset-box input{
+      width:100%;
+      padding:14px 15px;
+      border:1px solid #d9d9d9;
+      border-radius:14px;
+      margin-bottom:10px;
+    }
+
+    .reset-btn{
+      width:100%;
+      border:none;
+      border-radius:999px;
+      padding:13px 18px;
+      font-weight:800;
+      cursor:pointer;
+      background:var(--red);
+      color:#fff;
+    }
+
+    .status-info{
+      background:#eef4ff;
+      color:#1d4ed8;
+      border:1px solid #c7dbff;
+    }
+
+    @media (max-width: 860px){
+      .card{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+</head>
+<body>
+  <div class="card">
+    <div class="side">
+      <img src="images/logo.png" alt="Tenge Foods Logo">
+      <h1>Tenge Foods</h1>
+      <p>Create an account or sign in to place orders, track your order progress, and manage your meal history.</p>
+      <p>You can still browse the menu before logging in, but checkout will be easier with your account.</p>
+    </div>
+
+    <div class="form-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('login')">Login</button>
+        <button class="tab-btn" onclick="showTab('register')">Register</button>
+      </div>
+
+      <div id="loginPanel" class="form-panel active">
+        <h2>Customer Login</h2>
+        <p>Sign in using your email or phone number.</p>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginEmailOrPhone">Email or Phone</label>
+            <input type="text" id="loginEmailOrPhone" placeholder="Enter email or phone" required />
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="password-container">
+              <input type="password" id="loginPassword" placeholder="Enter password" required />
+              <button type="button" class="toggle-password" data-target="loginPassword">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Login</button>
+          
+          <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" style="margin-top:14px;display:flex;justify-content:center;"></div>
+        </form>
+
+        <div id="resetBox" class="reset-box">
+          <h3>Reset Password</h3>
+          <input type="password" id="newPassword" placeholder="Enter new password" />
+          <button class="reset-btn" onclick="resetPassword()">Save New Password</button>
+        </div>
+
+        <div class="helper">
+          Don’t have an account? <a href="#" onclick="showTab('register')">Register here</a>
+        </div>
+      </div>
+
+      <div id="registerPanel" class="form-panel">
+        <h2>Create Account</h2>
+        <p>Register to place orders and track progress.</p>
+
+        <form id="registerForm">
+          <div class="field">
+            <label for="registerName">Full Name</label>
+            <input type="text" id="registerName" placeholder="Enter full name" required />
+          </div>
+
+          <div class="field">
+            <label for="registerEmail">Email</label>
+            <input type="email" id="registerEmail" placeholder="Enter email address" required />
+          </div>
+
+          <div class="field">
+            <label for="registerPhone">Phone Number</label>
+            <input type="tel" id="registerPhone" placeholder="07XXXXXXXX" required />
+          </div>
+
+          <div class="field">
+            <label for="registerPassword">Password</label>
+            <div class="password-container">
+              <input type="password" id="registerPassword" placeholder="Create password" required />
+              <button type="button" class="toggle-password" data-target="registerPassword">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Register</button>
+          
+          <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" style="margin-top:14px;display:flex;justify-content:center;"></div>
+        </form>
+
+        <div class="helper">
+          Already have an account? <a href="#" onclick="showTab('login')">Login here</a>
+        </div>
+      </div>
+
+      <div id="statusBox" class="status-box status-info"></div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll(".form-panel").forEach(panel => panel.classList.remove("active"));
+
+      if (tab === "login") {
+        document.querySelectorAll(".tab-btn")[0].classList.add("active");
+        document.getElementById("loginPanel").classList.add("active");
+      } else {
+        document.querySelectorAll(".tab-btn")[1].classList.add("active");
+        document.getElementById("registerPanel").classList.add("active");
+      }
+    }
+
+    function showStatus(message, type = "info") {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.className = `status-box status-${type}`;
+      box.textContent = message;
+    }
+
+    async function checkCustomerSession() {
+      try {
+        const res = await fetch("/api/customers/me");
+        const data = await res.json();
+
+        if (data.authenticated) {
+          showStatus(`You are already logged in as ${data.user.fullName}. Redirecting...`, "success");
+          setTimeout(() => {
+            window.location.href = "/account-dashboard";
+          }, 1000);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const emailOrPhone = document.getElementById("loginEmailOrPhone").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const token = grecaptcha.getResponse();
+
+      try {
+        const res = await fetch("/api/customers/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emailOrPhone, password, token })
+        });
+
+        const data = await res.json();
+
+        if (data.resetMode) {
+          document.getElementById("resetBox").style.display = "block";
+          showStatus(data.message, "info");
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(data.error || "Login failed.");
+        }
+
+        showStatus("Login successful. Redirecting...", "success");
+
+        setTimeout(() => {
+          window.location.href = "/account-dashboard";
+        }, 800);
+      } catch (error) {
+        showStatus(error.message || "Login failed.", "error");
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const fullName = document.getElementById("registerName").value.trim();
+      const email = document.getElementById("registerEmail").value.trim();
+      const phone = document.getElementById("registerPhone").value.trim();
+      const password = document.getElementById("registerPassword").value;
+      const token = grecaptcha.getResponse();
+
+      try {
+        const res = await fetch("/api/customers/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fullName, email, phone, password, token })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Registration failed.");
+        }
+
+        showStatus("Registration successful. Redirecting...", "success");
+
+        setTimeout(() => {
+          window.location.href = "/account-dashboard";
+        }, 800);
+      } catch (error) {
+        showStatus(error.message || "Registration failed.", "error");
+      }
+    });
+
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const target = document.getElementById(this.dataset.target);
+        if (target.type === 'password') {
+          target.type = 'text';
+          this.textContent = '🙈';
+        } else {
+          target.type = 'password';
+          this.textContent = '👁';
+        }
+      });
+    });
+
+    async function resetPassword() {
+      const emailOrPhone = document.getElementById("loginEmailOrPhone").value.trim();
+      const newPassword = document.getElementById("newPassword").value;
+
+      if (!newPassword) {
+        showStatus("Please enter a new password.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/customers/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emailOrPhone, newPassword })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to reset password.");
+        }
+
+        showStatus("Password reset successful. You can now log in.", "success");
+        document.getElementById("resetBox").style.display = "none";
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("newPassword").value = "";
+      } catch (error) {
+        showStatus(error.message || "Failed to reset password.", "error");
+      }
+    }
+
+    checkCustomerSession();
+  </script>
+</body>
+</html>

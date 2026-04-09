@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenge Foods Admin | Orders</title>
+  <style>
+    :root{
+      --yellow:#f4c318;
+      --red:#b51618;
+      --navy:#12182b;
+      --navy-2:#1b2340;
+      --white:#ffffff;
+      --bg:#f5f6fa;
+      --text:#1f1f1f;
+      --muted:#6b6b6b;
+      --success:#198754;
+      --danger:#dc3545;
+      --pending:#f59e0b;
+      --card-shadow:0 14px 30px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .container{
+      width:min(1240px,94%);
+      margin:auto;
+      padding:30px 0 50px;
+    }
+
+    .header{
+      background:linear-gradient(135deg,var(--navy),var(--red));
+      color:#fff;
+      padding:24px;
+      border-radius:24px;
+      box-shadow:var(--card-shadow);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      flex-wrap:wrap;
+      margin-bottom:24px;
+    }
+
+    .header h1{
+      font-size:2rem;
+      color:var(--yellow);
+    }
+
+    .header p{
+      color:#f0f0f0;
+      margin-top:4px;
+    }
+
+    .header-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:12px 18px;
+      font-weight:800;
+    }
+
+    .btn-primary{background:var(--yellow);color:var(--navy)}
+    .btn-dark{background:#fff;color:var(--navy)}
+    .btn-danger{background:#fff;color:var(--red)}
+    .btn-update{background:var(--navy);color:#fff;padding:10px 14px}
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
+      margin-bottom:24px;
+    }
+
+    .stat-card{
+      background:var(--white);
+      padding:20px;
+      border-radius:20px;
+      box-shadow:var(--card-shadow);
+      border-top:5px solid var(--yellow);
+    }
+
+    .stat-card h3{
+      font-size:.95rem;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .stat-card strong{
+      font-size:1.8rem;
+      color:var(--navy);
+    }
+
+    .panel{
+      background:var(--white);
+      border-radius:24px;
+      box-shadow:var(--card-shadow);
+      padding:22px;
+    }
+
+    .panel-top{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .panel-top h2{
+      color:var(--navy);
+    }
+
+    .filters{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .filters input,
+    .filters select{
+      padding:12px 14px;
+      border:1px solid #ddd;
+      border-radius:12px;
+      min-width:180px;
+      background:#fff;
+    }
+
+    .orders-grid{
+      display:grid;
+      gap:18px;
+    }
+
+    .order-card{
+      border:1px solid #ececec;
+      border-radius:20px;
+      padding:18px;
+      background:#fff;
+      transition:.25s ease;
+    }
+
+    .order-card:hover{
+      transform:translateY(-3px);
+      box-shadow:0 10px 25px rgba(0,0,0,.06);
+    }
+
+    .order-top{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+      margin-bottom:12px;
+    }
+
+    .order-ref{
+      font-weight:800;
+      color:var(--red);
+      font-size:1.05rem;
+    }
+
+    .order-meta{
+      color:var(--muted);
+      font-size:.92rem;
+      margin-top:4px;
+    }
+
+    .badges{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:.85rem;
+      font-weight:800;
+      text-transform:capitalize;
+    }
+
+    .badge-success{background:#e7f7ee;color:var(--success)}
+    .badge-failed{background:#fde8ea;color:var(--danger)}
+    .badge-pending{background:#fff4dd;color:var(--pending)}
+    .badge-progress{background:#eaf2ff;color:#234ea5}
+
+    .order-details{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:14px;
+      margin:16px 0;
+    }
+
+    .detail-box{
+      background:#f8f9fc;
+      border-radius:14px;
+      padding:12px;
+    }
+
+    .detail-box span{
+      display:block;
+      color:var(--muted);
+      font-size:.85rem;
+      margin-bottom:4px;
+    }
+
+    .detail-box strong{
+      color:var(--navy);
+      font-size:.98rem;
+      word-break:break-word;
+    }
+
+    .items-box{
+      margin-top:12px;
+      background:#fffdf6;
+      border:1px solid #f0e8c5;
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .items-box h4{
+      margin-bottom:10px;
+      color:var(--navy);
+    }
+
+    .item-row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:8px 0;
+      border-bottom:1px dashed #e4dcc1;
+      font-size:.95rem;
+    }
+
+    .item-row:last-child{
+      border-bottom:none;
+    }
+
+    .status-update-box{
+      margin-top:14px;
+      padding:14px;
+      border-radius:16px;
+      background:#f7faff;
+      border:1px solid #d9e7ff;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .status-update-box select{
+      padding:11px 14px;
+      border:1px solid #d0d7e2;
+      border-radius:12px;
+      min-width:220px;
+      background:#fff;
+    }
+
+    .loading,
+    .empty-state{
+      text-align:center;
+      padding:30px;
+      color:var(--muted);
+    }
+
+    @media (max-width: 1000px){
+      .stats{
+        grid-template-columns:repeat(2,1fr);
+      }
+      .order-details{
+        grid-template-columns:repeat(2,1fr);
+      }
+    }
+
+    @media (max-width: 640px){
+      .stats,
+      .order-details{
+        grid-template-columns:1fr;
+      }
+      .panel-top{
+        flex-direction:column;
+        align-items:stretch;
+      }
+      .filters{
+        flex-direction:column;
+      }
+      .filters input,
+      .filters select,
+      .status-update-box select{
+        width:100%;
+      }
+      .status-update-box{
+        flex-direction:column;
+        align-items:stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Tenge Foods Admin</h1>
+        <p id="welcomeText">Manage and monitor incoming orders</p>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn btn-dark" style="text-decoration:none;">View Website</a>
+        <button class="btn btn-primary" onclick="loadOrders()">Refresh Orders</button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Total Orders</h3>
+        <strong id="totalOrders">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>Successful Payments</h3>
+        <strong id="successfulOrders">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>Pending Payments</h3>
+        <strong id="pendingOrders">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>Total Revenue</h3>
+        <strong>KES <span id="totalRevenue">0</span></strong>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-top">
+        <h2>All Orders</h2>
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="Search name, phone, ref..." oninput="renderOrders()" />
+          <select id="statusFilter" onchange="renderOrders()">
+            <option value="all">All Payment Statuses</option>
+            <option value="success">Success</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
+          <select id="progressFilter" onchange="renderOrders()">
+            <option value="all">All Order Progress</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="in_kitchen">In Kitchen</option>
+            <option value="ready_for_pickup">Ready for Pickup</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ordersContainer" class="orders-grid">
+        <div class="loading">Loading orders...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allOrders = [];
+
+    function formatCurrency(value) {
+      return Number(value || 0).toLocaleString();
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "-";
+      const date = new Date(dateString);
+      return date.toLocaleString();
+    }
+
+    function prettifyStatus(status) {
+      return String(status || "").replaceAll("_", " ");
+    }
+
+    function getPaymentBadge(status) {
+      const normalized = (status || "pending").toLowerCase();
+
+      if (normalized === "success") {
+        return `<span class="badge badge-success">payment: success</span>`;
+      }
+      if (normalized === "failed" || normalized === "cancelled") {
+        return `<span class="badge badge-failed">payment: ${normalized}</span>`;
+      }
+      return `<span class="badge badge-pending">payment: pending</span>`;
+    }
+
+    function getOrderProgressBadge(status) {
+      const normalized = (status || "pending").toLowerCase();
+
+      if (normalized === "delivered") {
+        return `<span class="badge badge-success">${prettifyStatus(normalized)}</span>`;
+      }
+      if (normalized === "cancelled") {
+        return `<span class="badge badge-failed">${prettifyStatus(normalized)}</span>`;
+      }
+      if (normalized === "pending") {
+        return `<span class="badge badge-pending">${prettifyStatus(normalized)}</span>`;
+      }
+      return `<span class="badge badge-progress">${prettifyStatus(normalized)}</span>`;
+    }
+
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/admin/check-auth");
+        const data = await res.json();
+
+        if (!data.authenticated) {
+          window.location.href = "/portal";
+          return false;
+        }
+
+        document.getElementById("welcomeText").textContent = `Welcome, ${data.user.username}. Manage and monitor incoming orders.`;
+        return true;
+      } catch (error) {
+        window.location.href = "/portal";
+        return false;
+      }
+    }
+
+    async function logout() {
+      await fetch("/api/admin/logout", { method: "POST" });
+      window.location.href = "/portal";
+    }
+
+    async function loadOrders() {
+      const container = document.getElementById("ordersContainer");
+      container.innerHTML = `<div class="loading">Loading orders...</div>`;
+
+      try {
+        const ordersRes = await fetch("/api/orders");
+        if (ordersRes.status === 401) {
+          window.location.href = "/portal";
+          return;
+        }
+
+        const orders = await ordersRes.json();
+
+        const itemsRes = await fetch("/api/order-items");
+        if (itemsRes.status === 401) {
+          window.location.href = "/portal";
+          return;
+        }
+
+        const items = await itemsRes.json();
+
+        const itemsByOrderId = {};
+        items.forEach(item => {
+          if (!itemsByOrderId[item.order_id]) {
+            itemsByOrderId[item.order_id] = [];
+          }
+          itemsByOrderId[item.order_id].push(item);
+        });
+
+        allOrders = orders.map(order => ({
+          ...order,
+          items: itemsByOrderId[order.id] || []
+        }));
+
+        updateStats();
+        renderOrders();
+      } catch (error) {
+        console.error(error);
+        container.innerHTML = `<div class="empty-state">Failed to load orders.</div>`;
+      }
+    }
+
+    function updateStats() {
+      const totalOrders = allOrders.length;
+      const successfulOrders = allOrders.filter(o => o.payment_status === "success").length;
+      const pendingOrders = allOrders.filter(o => o.payment_status === "pending").length;
+      const totalRevenue = allOrders
+        .filter(o => o.payment_status === "success")
+        .reduce((sum, order) => sum + Number(order.amount || 0), 0);
+
+      document.getElementById("totalOrders").textContent = totalOrders;
+      document.getElementById("successfulOrders").textContent = successfulOrders;
+      document.getElementById("pendingOrders").textContent = pendingOrders;
+      document.getElementById("totalRevenue").textContent = formatCurrency(totalRevenue);
+    }
+
+    async function updateOrderStatus(orderId) {
+      const select = document.getElementById(`status-select-${orderId}`);
+      const newStatus = select.value;
+
+      try {
+        const res = await fetch(`/api/orders/${orderId}/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderStatus: newStatus })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to update order status.");
+        }
+
+        alert("Order status updated successfully.");
+        loadOrders();
+      } catch (error) {
+        alert(error.message || "Failed to update order status.");
+      }
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("ordersContainer");
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const paymentStatus = document.getElementById("statusFilter").value;
+      const progressStatus = document.getElementById("progressFilter").value;
+
+      const filtered = allOrders.filter(order => {
+        const matchesSearch =
+          (order.customer_name || "").toLowerCase().includes(search) ||
+          (order.phone || "").toLowerCase().includes(search) ||
+          (order.order_ref || "").toLowerCase().includes(search) ||
+          (order.location || "").toLowerCase().includes(search);
+
+        const matchesPayment =
+          paymentStatus === "all" || (order.payment_status || "").toLowerCase() === paymentStatus;
+
+        const matchesProgress =
+          progressStatus === "all" || (order.order_status || "").toLowerCase() === progressStatus;
+
+        return matchesSearch && matchesPayment && matchesProgress;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">No orders found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(order => `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-ref">${order.order_ref}</div>
+              <div class="order-meta">Placed on ${formatDate(order.created_at)}</div>
+            </div>
+            <div class="badges">
+              ${getPaymentBadge(order.payment_status)}
+              ${getOrderProgressBadge(order.order_status)}
+            </div>
+          </div>
+
+          <div class="order-details">
+            <div class="detail-box">
+              <span>Customer</span>
+              <strong>${order.customer_name || "-"}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Phone</span>
+              <strong>${order.phone || "-"}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Location</span>
+              <strong>${order.location || "-"}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Order Type</span>
+              <strong>${order.order_type || "-"}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Amount</span>
+              <strong>KES ${formatCurrency(order.amount)}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Checkout Request ID</span>
+              <strong>${order.checkout_request_id || "-"}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Notes</span>
+              <strong>${order.notes || "-"}</strong>
+            </div>
+            <div class="detail-box">
+              <span>Updated</span>
+              <strong>${formatDate(order.updated_at)}</strong>
+            </div>
+          </div>
+
+          <div class="status-update-box">
+            <select id="status-select-${order.id}">
+              <option value="pending" ${order.order_status === "pending" ? "selected" : ""}>Pending</option>
+              <option value="accepted" ${order.order_status === "accepted" ? "selected" : ""}>Accepted</option>
+              <option value="in_kitchen" ${order.order_status === "in_kitchen" ? "selected" : ""}>In Kitchen</option>
+              <option value="ready_for_pickup" ${order.order_status === "ready_for_pickup" ? "selected" : ""}>Ready for Pickup</option>
+              <option value="out_for_delivery" ${order.order_status === "out_for_delivery" ? "selected" : ""}>Out for Delivery</option>
+              <option value="delivered" ${order.order_status === "delivered" ? "selected" : ""}>Delivered</option>
+              <option value="cancelled" ${order.order_status === "cancelled" ? "selected" : ""}>Cancelled</option>
+            </select>
+            <button class="btn btn-update" onclick="updateOrderStatus(${order.id})">Update Progress</button>
+          </div>
+
+          <div class="items-box">
+            <h4>Order Items</h4>
+            ${
+              order.items.length
+                ? order.items.map(item => `
+                  <div class="item-row">
+                    <span>${item.item_name} × ${item.quantity}</span>
+                    <strong>KES ${formatCurrency(item.line_total)}</strong>
+                  </div>
+                `).join("")
+                : `<div class="item-row"><span>No items found</span><strong>-</strong></div>`
+            }
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function init() {
+      const ok = await checkAuth();
+      if (ok) {
+        loadOrders();
+        setInterval(loadOrders, 15000);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
