@@ -116,6 +116,16 @@ function generateOTP() {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
+function generateTrackingCode() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = 'TRK-';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+
 function storeOTP(identifier, otp, type = "password_reset") {
   const expiryTime = Date.now() + 10 * 60 * 1000; // 10 minutes
   otpStore.set(`${type}:${identifier}`, { otp, expiryTime });
@@ -587,7 +597,7 @@ app.get("/api/customers/orders", requireCustomerAuth, async (req, res) => {
     const customerId = req.session.customerUser.id;
 
     const [orders] = await pool.query(
-      `SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC`,
+      `SELECT *, tracking_code FROM orders WHERE customer_id = ? ORDER BY created_at DESC`,
       [customerId]
     );
 
@@ -619,6 +629,7 @@ app.get("/api/customers/orders", requireCustomerAuth, async (req, res) => {
     return res.status(500).json({ error: "Failed to fetch customer orders." });
   }
 });
+
 
 /* ADMIN AUTH */
 
@@ -942,7 +953,7 @@ app.post("/api/admin/logout", (req, res) => {
 
 /* ORDERS & PAYMENTS */
 
-app.post("/api/pay", requireCustomerAuth, async (req, res) => {
+app.post("/api/pay", async (req, res) => {
   let connection;
   try {
     const {
@@ -953,7 +964,8 @@ app.post("/api/pay", requireCustomerAuth, async (req, res) => {
       notes,
       items,
       amount,
-      paymentMethod = 'mpesa'
+      paymentMethod = 'mpesa',
+      isGuest = false
     } = req.body;
 
     if (!customerName || !phone || !location || !orderType || !Array.isArray(items) || items.length === 0 || !amount) {
@@ -968,7 +980,7 @@ app.post("/api/pay", requireCustomerAuth, async (req, res) => {
     const paymentTimestamp = Date.now();
     const orderRef = `TENGE-${paymentTimestamp}`;
     const accountReference = `TENGE${String(paymentTimestamp).slice(-6)}`;
-    const customerId = req.session.customerUser.id;
+    const customerId = isGuest ? null : (req.session?.customerUser?.id || null);
 
     connection = await pool.getConnection();
     await connection.beginTransaction();
@@ -976,8 +988,8 @@ app.post("/api/pay", requireCustomerAuth, async (req, res) => {
     // M-Pesa payment flow (both paybill and till use STK push)
     const [orderResult] = await connection.query(
       `INSERT INTO orders 
-      (customer_id, order_ref, customer_name, phone, location, order_type, notes, amount, payment_status, order_status, payment_method)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (customer_id, order_ref, tracking_code, customer_name, phone, location, order_type, notes, amount, payment_status, order_status, payment_method)
+      VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         customerId,
         orderRef,
@@ -992,6 +1004,7 @@ app.post("/api/pay", requireCustomerAuth, async (req, res) => {
         paymentMethod
       ]
     );
+
 
     const orderId = orderResult.insertId;
 
@@ -1087,6 +1100,7 @@ app.post("/api/pay", requireCustomerAuth, async (req, res) => {
       orderRef,
       checkoutRequestID: stkData.CheckoutRequestID || null,
       merchantRequestID: stkData.MerchantRequestID || null,
+      isGuest,
       message: stkData.CustomerMessage || "Payment request sent to your phone."
     });
   } catch (error) {
@@ -1097,6 +1111,7 @@ app.post("/api/pay", requireCustomerAuth, async (req, res) => {
     if (connection) connection.release();
   }
 });
+
 
 app.get("/api/orders/:orderRef", requireAdminAuth, async (req, res) => {
   try {
@@ -1128,7 +1143,7 @@ app.get("/api/orders/:orderRef", requireAdminAuth, async (req, res) => {
 app.get("/api/orders", requireAdminAuth, async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT * FROM orders ORDER BY created_at DESC`
+      `SELECT *, tracking_code FROM orders ORDER BY created_at DESC`
     );
     res.json(rows);
   } catch (error) {
@@ -1136,6 +1151,7 @@ app.get("/api/orders", requireAdminAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch orders." });
   }
 });
+
 
 app.get("/api/order-items", requireAdminAuth, async (req, res) => {
   try {
@@ -1187,6 +1203,50 @@ app.post("/api/orders/:id/status", requireAdminAuth, async (req, res) => {
   }
 });
 
+app.get("/api/track/:id", async (req, res) => {
+  try {
+    const { id } = req.params; // id can be trackingCode or order_ref
+    let queryParam = id;
+    let whereClause = "tracking_code = ? OR order_ref = ?";
+    
+    // If it's likely an order_ref (starts with TENGE-), prioritize it
+    if (id.startsWith('TENGE-')) {
+      whereClause = "order_ref = ?";
+      queryParam = id;
+    }
+
+    const [rows] = await pool.query(
+      `SELECT id, order_ref, customer_name, phone, location, order_type, notes, 
+              amount, payment_status, order_status, payment_method, checkout_request_id,
+              created_at, updated_at, tracking_code
+       FROM orders 
+       WHERE (${whereClause}) AND order_status != 'delivered'
+       ORDER BY created_at DESC LIMIT 1`,
+      [queryParam, id] // Pass both for OR case
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: "Tracking code or order reference not found, or order delivered." });
+    }
+
+    const order = rows[0];
+
+    const [items] = await pool.query(
+      `SELECT * FROM order_items WHERE order_id = ?`,
+      [order.id]
+    );
+
+    return res.json({
+      ...order,
+      items,
+      message: "Order found. Track your order progress."
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Failed to track order." });
+  }
+});
+
 app.post("/api/daraja/callback", express.json({ type: "*/*" }), async (req, res) => {
   try {
     const body = req.body;
@@ -1202,16 +1262,18 @@ app.post("/api/daraja/callback", express.json({ type: "*/*" }), async (req, res)
     const resultCode = callback.ResultCode;
 
     let paymentStatus = "pending";
+    let orderStatus = "pending";
 
     if (resultCode === 0) {
       paymentStatus = "success";
+      orderStatus = "pending";
+      // Generate tracking code for guest orders on successful payment
+      await pool.query(
+        `UPDATE orders SET tracking_code = ? WHERE checkout_request_id = ? AND customer_id IS NULL`,
+        [generateTrackingCode(), checkoutRequestID]
+      );
     } else {
       paymentStatus = "failed";
-    }
-
-    let orderStatus = "pending";
-
-    if (paymentStatus === "failed") {
       orderStatus = "cancelled";
     }
 
@@ -1228,6 +1290,7 @@ app.post("/api/daraja/callback", express.json({ type: "*/*" }), async (req, res)
     return res.status(500).json({ error: "Internal server error" });
   }
 });
+
 
 /* AI CHATBOT */
 

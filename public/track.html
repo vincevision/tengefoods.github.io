@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order - Tenge Foods</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <style>
+    :root{
+      --yellow:#f4c318;
+      --purple:#5b2c83;
+      --purple-2:#3f1d5b;
+      --bg:#f7f6fb;
+      --card:#ffffff;
+      --text:#151515;
+      --muted:#6b6b6b;
+      --line:#ececf3;
+      --success:#198754;
+      --danger:#dc3545;
+      --shadow: 0 16px 40px rgba(0,0,0,.10);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial, sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center}
+
+    .container{max-width:800px;margin:auto;width:100%;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .header{background:linear-gradient(135deg,var(--purple-2),var(--purple));color:#fff;padding:30px 24px;text-align:center}
+    .header img{width:64px;height:64px;background:#fff;border-radius:50%;padding:8px;margin:0 auto 12px;display:block;object-fit:contain}
+    .header h1{font-size:1.8rem;margin-bottom:8px}
+    .header p{opacity:.95}
+
+    .track-box{padding:32px 24px;border-bottom:1px solid var(--line)}
+    .input-group{position:relative;display:flex;gap:12px;max-width:480px;margin:0 auto}
+    .input-group input{flex:1;padding:16px;border:2px solid var(--line);border-radius:12px;font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+    .input-group input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(91,44,131,.1)}
+    .track-btn{padding:16px 24px;background:var(--purple);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:1.05rem;cursor:pointer;transition:.2s}
+    .track-btn:hover{background:var(--purple-2);transform:translateY(-1px)}
+    .track-btn:disabled{opacity:.6;cursor:not-allowed;background:var(--line)}
+
+    .result{padding:24px;display:none}
+    .result.show{display:block}
+    .result.error{background:#fee;color:var(--danger);border:1px solid #fecaca;border-radius:12px;padding:20px;margin:16px 0}
+    .result.success{background:#f0fdf4;color:var(--success);border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin:16px 0}
+
+    .order-card{margin-top:24px}
+    .order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+    .order-ref{font-size:1.3rem;font-weight:800;color:var(--purple);background:var(--yellow);padding:8px 16px;border-radius:999px;display:inline-block}
+    .order-meta{color:var(--muted);font-size:.95rem}
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{padding:6px 12px;border-radius:20px;font-size:.85rem;font-weight:600;text-transform:capitalize}
+    .badge-success{background:var(--success);color:#fff}
+    .badge-danger{background:var(--danger);color:#fff}
+    .badge-pending{background:#fbbf24;color:#fff}
+    .badge-progress{background:var(--purple);color:#fff}
+
+    .progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px;margin:24px 0;align-items:start}
+    .pstep{position:relative;text-align:center}
+    .pstep::after{content:"";position:absolute;top:12px;right:-50%;width:100%;height:4px;background:var(--line);z-index:0}
+    .pstep:last-child::after{display:none}
+    .pdot{width:28px;height:28px;border-radius:50%;margin:0 auto 8px;background:var(--line);position:relative;z-index:1;transition:.3s}
+    .plabel{font-size:.8rem;color:var(--muted);font-weight:600}
+    .pstep.done .pdot{background:var(--success)}
+    .pstep.done::after{background:var(--success)}
+    .pstep.done .plabel{color:var(--success)}
+    .pstep.current .pdot{background:var(--yellow);box-shadow:0 0 0 4px rgba(244,195,24,.3);animation:pulse 1s infinite}
+    .pstep.current .plabel{color:var(--purple);font-weight:800}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+    .details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0}
+    .detail{padding:16px;background:#f8f9ff;border-radius:12px}
+    .detail-label{font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:4px}
+    .detail-value{font-weight:800;color:var(--purple);word-break:break-word}
+
+    .items{padding:20px;background:#f0f9ff;border-radius:12px;border-left:4px solid var(--purple)}
+    .items h3{margin-bottom:12px;color:var(--purple);font-size:1.1rem}
+    .item-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+    .item-row:last-child{border-bottom:none}
+
+    @media (max-width:700px){.input-group{flex-direction:column}.input-group input{text-transform:none}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="images/logo.png" alt="Tenge Foods">
+      <h1>Track Your Order</h1>
+      <p>Enter your tracking code (TRK-XXXXXXXX) to check order status</p>
+    </div>
+
+    <div class="track-box">
+      <div class="input-group">
+        <input type="text" id="trackCode" placeholder="TRK-XXXXXXXX" maxlength="12">
+        <button class="track-btn" onclick="trackOrder()">Track Order</button>
+      </div>
+    </div>
+
+    <div id="result" class="result"></div>
+
+    <div id="orderDetails" class="order-card" style="display:none;padding:0 24px 24px">
+      <!-- Dynamic order content -->
+    </div>
+  </div>
+
+  <script>
+    const progressSteps = [
+      {key:'payment_success', label:'Payment'},
+      {key:'pending', label:'Pending'},
+      {key:'accepted', label:'Accepted'},
+      {key:'in_kitchen', label:'Cooking'},
+      {key:'ready_for_pickup', label:'Ready'},
+      {key:'out_for_delivery', label:'On Way'},
+      {key:'delivered', label:'Delivered'}
+    ];
+
+    async function trackOrder() {
+      const code = document.getElementById('trackCode').value.trim().toUpperCase();
+      if (!code || !code.startsWith('TRK-')) {
+        showResult('Please enter a valid tracking code (TRK-XXXXXXXX)', 'error');
+        return;
+      }
+
+      const btn = document.querySelector('.track-btn');
+      btn.disabled = true;
+      btn.textContent = 'Tracking...';
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('orderDetails').style.display = 'none';
+
+      try {
+        const res = await fetch(`/api/track/${code}`);
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Order not found');
+
+        renderOrder(data);
+        document.getElementById('result').innerHTML = `<div class="result success show">Order found! <strong>${data.order_ref}</strong></div>`;
+      } catch (err) {
+        showResult(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Track Order';
+      }
+    }
+
+    function showResult(msg, type) {
+      const result = document.getElementById('result');
+      result.innerHTML = `<div class="result ${type} show">${msg}</div>`;
+      result.style.display = 'block';
+    }
+
+    function renderOrder(order) {
+      const container = document.getElementById('orderDetails');
+      const currentStage = order.payment_status !== 'success' ? 'payment_success' : order.order_status || 'pending';
+      const currentIdx = progressSteps.findIndex(s => s.key === currentStage);
+
+      container.innerHTML = `
+        <div class="order-top">
+          <div>
+            <div class="order-ref">${order.order_ref}</div>
+            <div class="order-meta">Placed ${new Date(order.created_at).toLocaleDateString()}</div>
+          </div>
+          <div class="badges">
+            <span class="badge badge-${order.payment_status === 'success' ? 'success' : order.payment_status === 'failed' ? 'danger' : 'pending'}">${order.payment_status}</span>
+            <span class="badge badge-${order.order_status === 'delivered' ? 'success' : order.order_status === 'cancelled' ? 'danger' : order.order_status === 'pending' ? 'pending' : 'progress'}">${order.order_status.replace('_',' ')}</span>
+          </div>
+        </div>
+
+        <div class="progress">
+          ${progressSteps.map((step, i) => {
+            const cls = i < currentIdx ? 'done' : i === currentIdx ? 'current' : '';
+            return `<div class="pstep ${cls}"><div class="pdot"></div><div class="plabel">${step.label}</div></div>`;
+          }).join('')}
+        </div>
+
+        <div class="details-grid">
+          <div class="detail"><div class="detail-label">Customer</div><div class="detail-value">${order.customer_name}</div></div>
+          <div class="detail"><div class="detail-label">Phone</div><div class="detail-value">${order.phone}</div></div>
+          <div class="detail"><div class="detail-label">Location</div><div class="detail-value">${order.location}</div></div>
+          <div class="detail"><div class="detail-label">Order Type</div><div class="detail-value">${order.order_type}</div></div>
+          <div class="detail"><div class="detail-label">Amount</div><div class="detail-value">KES ${parseFloat(order.amount).toLocaleString()}</div></div>
+          <div class="detail"><div class="detail-label">Updated</div><div class="detail-value">${new Date(order.updated_at).toLocaleString()}</div></div>
+        </div>
+
+        <div class="items">
+          <h3>Order Items</h3>
+          ${order.items.map(item => `
+            <div class="item-row">
+              <span>${item.item_name} × ${item.quantity}</span>
+              <span>KES ${parseFloat(item.line_total).toLocaleString()}</span>
+            </div>
+          `).join('')}
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;font-size:1.1rem;display:flex;justify-content:space-between">
+            <span>Total</span>
+            <span>KES ${parseFloat(order.amount).toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+
+      container.style.display = 'block';
+    }
+
+    // Auto-track from URL param
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlCode = urlParams.get('code');
+    if (urlCode) {
+      document.getElementById('trackCode').value = urlCode;
+      trackOrder();
+    }
+
+    // Enter key
+    document.getElementById('trackCode').addEventListener('keypress', e => {
+      if (e.key === 'Enter') trackOrder();
+    });
+  </script>
+</body>
+</html>
+

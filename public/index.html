@@ -138,7 +138,7 @@
       border-radius:16px;
       box-shadow: 0 10px 25px rgba(0,0,0,.06);
       padding:12px 14px;
-      display:none;
+      display:block;
     }
     .tracking-strip.show{display:block}
     .tracking-top{
@@ -744,6 +744,100 @@
     .chat-send-btn:hover{background:var(--purple-2)}
     .chat-send-btn:disabled{opacity:.5;cursor:not-allowed}
 
+    /* Success Popup */
+    .success-popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.85);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .success-popup.show { display: flex; }
+    .popup-content {
+      background: linear-gradient(135deg, #fff, #f8faff);
+      border: 2px solid #e6f7ea;
+      border-radius: 24px;
+      padding: 40px 32px;
+      max-width: 480px;
+      width: 90vw;
+      max-height: 80vh;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(25,135,84,.25);
+      animation: popupSlide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popupSlide {
+      0% { transform: scale(0.7) translateY(30px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .popup-icon { font-size: 4.5rem; color: var(--success); margin-bottom: 20px; }
+    .popup-title { 
+      font-size: 1.6rem; 
+      font-weight: 1000; 
+      color: var(--purple-2); 
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+    .tracking-code {
+      background: linear-gradient(135deg, var(--purple), var(--purple-2));
+      color: #fff;
+      font-size: 2.2rem;
+      font-weight: 1000;
+      font-family: monospace;
+      padding: 24px 32px;
+      border-radius: 20px;
+      margin: 24px 0;
+      letter-spacing: 2px;
+      box-shadow: 0 16px 40px rgba(91,44,131,.4);
+      word-break: break-all;
+    }
+    @media (max-width: 480px) { .tracking-code { font-size: 1.8rem; padding: 20px 24px; } }
+    .popup-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .popup-btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: .2s ease;
+      flex: 1;
+      min-width: 140px;
+    }
+    .copy-btn { background: var(--yellow); color: var(--purple-2); }
+    .copy-btn.copied { background: var(--success); color: #fff; }
+    .close-btn { background: #f1f3f4; color: var(--text); }
+    .track-btn { background: var(--purple); color: #fff; }
+    .screenshot-note {
+      background: #f0f9ff;
+      border: 1px solid #c8e0ff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: .95rem;
+      color: #1c4b91;
+      margin: 20px 0;
+    }
+    .close-x {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      color: #999;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .2s ease;
+    }
+    .close-x:hover { background: rgba(0,0,0,.1); color: #666; }
+
     .chat-loading{
       display:flex;
       gap:4px;
@@ -822,8 +916,15 @@
   <main>
     <div id="sections"></div>
 
-    <section id="checkout" class="checkout">
-      <h2>Checkout</h2>
+<div class="guest-toggle" style="background:#f8f9ff;border:1px solid #e1e5e9;border-radius:16px;padding:16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;">
+  <input type="radio" id="useAccount" name="checkoutMode" value="account" checked style="width:20px;height:20px;">
+  <label for="useAccount" style="font-weight:800;color:var(--purple);cursor:pointer;margin:0;flex:1;"><i class="bi bi-person-circle"></i> Use Account (recommended)</label>
+  <input type="radio" id="guestMode" name="checkoutMode" value="guest" style="width:20px;height:20px;">
+  <label for="guestMode" style="font-weight:800;color:var(--purple);cursor:pointer;margin:0;flex:1;"><i class="bi bi-gift"></i> Continue as Guest (get tracking code)</label>
+</div>
+
+<section id="checkout" class="checkout">
+      <h2 id="checkoutTitle">Checkout</h2>
       <div class="checkout-grid">
         <div class="checkout-cart" id="checkoutCart"></div>
 
@@ -833,6 +934,7 @@
               <label for="name">Full Name</label>
               <input id="name" required placeholder="Your name" />
             </div>
+
             <div class="field">
               <label for="phone">Phone</label>
               <input id="phone" required placeholder="07XXXXXXXX" />
@@ -840,7 +942,7 @@
             <div class="field">
               <label for="location">Delivery Location</label>
               <input id="location" required placeholder="Estate / Street / Area" />
-              <small style="color: var(--muted); font-size: 0.85rem;">Free delivery within Mombasa 160.</small>
+Free delivery within Mwihoko 160.
             </div>
             <div class="field">
               <label for="deliveryType">Order Type</label>
@@ -872,6 +974,32 @@
         <span>Total KES <span id="cartBarTotal">0</span></span>
       </div>
       <button class="cartbar-btn" id="viewCartBtn"><i class="bi bi-eye"></i> View cart</button>
+    </div>
+  </div>
+
+  <!-- Success Popup -->
+  <div id="successPopup" class="success-popup">
+    <div class="popup-content">
+      <button class="close-x" id="closePopup">&times;</button>
+      <div class="popup-icon">
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+      <h2 class="popup-title">Payment Successful!</h2>
+      <div class="screenshot-note">
+        📱 <strong>Screenshot or copy this tracking code:</strong>
+      </div>
+      <div id="popupTrackingCode" class="tracking-code"></div>
+      <div class="popup-actions">
+        <button id="copyTrackingBtn" class="popup-btn copy-btn">
+          📋 Copy Code
+        </button>
+        <a id="trackLink" class="popup-btn track-btn" href="#" target="_blank">
+          Track Order →
+        </a>
+        <button id="closeBtn" class="popup-btn close-btn">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1214,8 +1342,18 @@
       const content = document.getElementById("trackingContent");
 
       if(!user){
-        strip.classList.remove("show");
-        content.innerHTML = "";
+        strip.classList.add("show");
+        content.innerHTML = `
+          <div class="tracking-top">
+            <div>
+              <h3><i class="bi bi-truck"></i> Track Your Order</h3>
+              <p>Paste your tracking number (TRK-XXXXXXXX) to check status</p>
+            </div>
+            <a href="/track.html" class="track-btn" style="font-size:1.1rem;padding:12px 20px;">
+              <i class="bi bi-arrow-right"></i> Track Order
+            </a>
+          </div>
+        `;
         return;
       }
 
@@ -1226,10 +1364,12 @@
         content.innerHTML = `
           <div class="tracking-top">
             <div>
-              <h3><i class="bi bi-truck"></i> Welcome back, ${user.fullName}</h3>
-              <p>No active order right now. You can place an order from the menu below.</p>
+              <h3><i class="bi bi-truck"></i> Track Your Order</h3>
+              <p>Paste your tracking number (TRK-XXXXXXXX) to check status</p>
             </div>
-            <button class="track-btn" onclick="window.location.href='/account-dashboard'"><i class="bi bi-box2"></i> My Orders</button>
+            <a href="/track.html" class="track-btn" style="font-size:1.1rem;padding:12px 20px;">
+              <i class="bi bi-arrow-right"></i> Track Order
+            </a>
           </div>
         `;
         return;
@@ -1304,59 +1444,135 @@
       }
     }
 
+    // Success popup functions
+    function showSuccessPopup(trackingCode) {
+      const popup = document.getElementById('successPopup');
+      const codeEl = document.getElementById('popupTrackingCode');
+      const trackLink = document.getElementById('trackLink');
+      const copyBtn = document.getElementById('copyTrackingBtn');
+
+      codeEl.textContent = trackingCode;
+      trackLink.href = `/track.html?code=${trackingCode}`;
+      
+      // Copy functionality
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(trackingCode);
+          copyBtn.textContent = '✅ Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = '📋 Copy Code';
+            copyBtn.classList.remove('copied');
+          }, 2000);
+        } catch (err) {
+          alert('Failed to copy. Please select and copy manually.');
+        }
+      };
+
+      // Event listeners
+      document.getElementById('closePopup').onclick = hideSuccessPopup;
+      document.getElementById('closeBtn').onclick = hideSuccessPopup;
+      
+      popup.classList.add('show');
+    }
+
+    function hideSuccessPopup() {
+      const popup = document.getElementById('successPopup');
+      popup.classList.remove('show');
+      
+      // Clear cart
+      if(cart.length > 0) {
+        cart = [];
+        renderAll();
+        showCartBarIfNeeded();
+      }
+    }
+
     // Payment + cart clearing
     async function pollOrder(orderRef){
       if(statusPoller) clearInterval(statusPoller);
 
+      let successTimeout = null;
+
       statusPoller = setInterval(async ()=>{
         try{
-          const ordRes = await fetch("/api/customers/orders");
-          if(!ordRes.ok) return;
-          const orders = await ordRes.json();
-          const order = orders.find(o=>o.order_ref===orderRef);
-          if(!order) return;
-
+          // Try customer orders first (logged-in), fallback to track by ref for guests
+          let orders = [];
+          let isGuestMode = false;
+          
           const meRes = await fetch("/api/customers/me");
           const me = await meRes.json();
+          
+          if(me.authenticated){
+            const ordRes = await fetch("/api/customers/orders");
+            if(ordRes.ok) orders = await ordRes.json();
+          } else {
+            // Guest: try track by orderRef (TENGE-XXXX)
+            const trackRes = await fetch(`/api/track/${orderRef}`);
+            if(trackRes.ok) {
+              const orderData = await trackRes.json();
+              orders = [orderData];
+              isGuestMode = true;
+            }
+          }
+          
+          const order = orders.find(o => o.order_ref === orderRef);
+          if(!order) return;
+
           if(me.authenticated){
             renderTrackingStrip(me.user, orders);
           }
 
           if(order.payment_status === "success"){
-            showStatus(`Payment successful. Progress: ${String(order.order_status).replaceAll("_"," ")}.`, "success");
+            showStatus(`Payment successful! Progress: ${String(order.order_status).replaceAll("_"," ")}.`, "success");
 
-            // clear cart after payment success
-            if(cart.length > 0){
-              cart = [];
-              renderAll();
-              showCartBarIfNeeded();
-            }
-
-            if(order.order_status === "delivered" || order.order_status === "cancelled"){
+            // Wait for tracking code (esp. guests)
+            if(order.tracking_code){
               clearInterval(statusPoller);
+              showSuccessPopup(order.tracking_code);
+              if(successTimeout) clearTimeout(successTimeout);
+              return;
             }
+
+            // First success: set timeout for tracking_code
+            if(!successTimeout){
+              showStatus("Payment confirmed. Getting your tracking code...", "success");
+              successTimeout = setTimeout(() => {
+                if(!order.tracking_code){
+                  showStatus("Payment successful. Track via dashboard or contact us.", "success");
+                }
+              }, 30000); // 30s timeout
+            }
+
           } else if(order.payment_status === "failed"){
             showStatus("Payment failed. Order cancelled.", "error");
             clearInterval(statusPoller);
+            if(successTimeout) clearTimeout(successTimeout);
           } else {
             showStatus("M-Pesa prompt sent. Complete payment on your phone.", "info");
           }
         }catch(err){
           console.error(err);
         }
-      }, 4000);
+      }, 3000); // Faster poll: 3s
     }
 
     document.getElementById("orderForm").addEventListener("submit", async (e)=>{
       e.preventDefault();
 
-      // must be logged in
-      const meRes = await fetch("/api/customers/me");
-      const me = await meRes.json();
-      if(!me.authenticated){
-        showStatus("Please login to place your order.", "error");
-        setTimeout(()=>window.location.href="/account", 900);
-        return;
+      const useAccount = document.querySelector('input[name="checkoutMode"]:checked').value === 'account';
+      
+      if (useAccount) {
+        // Check auth for account mode
+        const meRes = await fetch("/api/customers/me");
+        const me = await meRes.json();
+        if(!me.authenticated){
+          showStatus("Please login to place your order.", "error");
+          setTimeout(()=>window.location.href="/account", 900);
+          return;
+        }
+      } else {
+        document.getElementById("checkoutTitle").textContent = "Guest Checkout";
       }
 
       const totals = getCartTotals();
@@ -1381,7 +1597,8 @@
           quantity: i.quantity,
           lineTotal: i.price * i.quantity
         })),
-        amount: totals.total
+        amount: totals.total,
+        isGuest: !useAccount
       };
 
       try{
@@ -1394,7 +1611,9 @@
         if(!res.ok) throw new Error(data.error || "Payment initiation failed.");
 
         currentOrderRef = data.orderRef;
-        showStatus(data.message || "M-Pesa prompt sent. Complete payment on your phone.", "info");
+        
+        showStatus(data.message || "M-Pesa prompt sent to your phone. Complete payment.", "info");
+        
         openCheckout();
         pollOrder(currentOrderRef);
       }catch(err){
@@ -1404,6 +1623,7 @@
         payBtn.textContent = "Pay with M-Pesa";
       }
     });
+
 
     function renderAll(){
       renderTabs();
@@ -1434,6 +1654,8 @@
       clearSearchBtn.classList.remove('show');
       renderAll();
     });
+
+    // Simple track navigation (no inline input needed)
 
     // init
     renderAll();

@@ -818,11 +818,13 @@
                 <span>Order Type</span>
                 <strong>${order.order_type || "-"}</strong>
               </div>
+              ${order.tracking_code ? `<div class="detail-box"><span>Tracking Code</span><strong><a href="/track.html?code=${order.tracking_code}" style="color:var(--purple);text-decoration:none;">${order.tracking_code}</a></strong></div>` : ''}
               <div class="detail-box">
                 <span>Updated</span>
                 <strong>${formatDate(order.updated_at)}</strong>
               </div>
             </div>
+
 
             <div class="items-box">
               <h4>Order Items</h4>
